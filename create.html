@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Tutorial | Tutora</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fa;
+  color: #111a30;
+}
+
+header {
+  background: white;
+  padding: 22px 40px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: 900;
+  color: #111a30;
+  text-decoration: none;
+}
+
+.logo span {
+  color: #536dfe;
+}
+
+.container {
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 35px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 5px 25px #00000008;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.subtitle {
+  color: #64748b;
+  margin-bottom: 30px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce1e8;
+  border-radius: 8px;
+  font: inherit;
+  margin-bottom: 22px;
+}
+
+textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid #536dfe;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  background: #536dfe;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #4057db;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.back {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+  color: #64748b;
+  text-decoration: none;
+}
+
+#message {
+  margin-top: 15px;
+  text-align: center;
+}
+
+@media (max-width: 800px) {
+  .container {
+    margin: 20px;
+    padding: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="logo" href="dashboard.html">
+    Tutora<span>.</span>
+  </a>
+</header>
+
+<div class="container">
+
+  <h1>Create a tutorial</h1>
+  <p class="subtitle">
+    Share your knowledge with the world.
+  </p>
+
+  <form id="tutorialForm">
+
+    <label for="title">Tutorial title</label>
+    <input id="title" type="text"
+      placeholder="Learn Photoshop from scratch"
+      maxlength="150" required>
+
+    <label for="description">Description</label>
+    <textarea id="description"
+      placeholder="What will students learn?"
+      maxlength="5000" required></textarea>
+
+    <label for="category">Category</label>
+    <select id="category" required>
+      <option value="">Select a category</option>
+      <option>Technology</option>
+      <option>Design</option>
+      <option>Business</option>
+      <option>Creative</option>
+      <option>Music</option>
+      <option>Gaming</option>
+      <option>Education</option>
+      <option>Other</option>
+    </select>
+
+    <label for="price">Price (€)</label>
+    <input id="price" type="number"
+      min="0" max="99999999.99"
+      step="0.01" value="0" required>
+
+    <button id="submitButton" type="submit" disabled>
+      Save tutorial
+    </button>
+
+  </form>
+
+  <p id="message" role="status"></p>
+
+  <a class="back" href="dashboard.html">
+    ← Back to dashboard
+  </a>
+
+</div>
+
+<script>
+
+const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("tutorialForm");
+const button = document.getElementById("submitButton");
+const message = document.getElementById("message");
+
+async function checkUser() {
+  try {
+    const { data, error } = await client.auth.getUser();
+
+    if (error || !data.user) {
+      window.location.replace("auth.html");
+      return;
+    }
+
+    button.disabled = false;
+  } catch (error) {
+    message.textContent = "Unable to connect. Please refresh.";
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+  message.textContent = "";
+
+  try {
+    const { data, error: authError } =
+      await client.auth.getUser();
+
+    if (authError || !data.user) {
+      window.location.replace("auth.html");
+      return;
+    }
+
+    const { error } = await client
+      .from("tutorials")
+      .insert({
+        creator_id: data.user.id,
+        title: document.getElementById("title").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        category: document.getElementById("category").value,
+        price: Number(document.getElementById("price").value),
+        published: false
+      });
+
+    if (error) throw error;
+
+    message.style.color = "green";
+    message.textContent = "Tutorial saved successfully!";
+
+    form.reset();
+
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent = error.message || "Unable to save tutorial.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save tutorial";
+  }
+});
+
+checkUser();
+
+</script>
+
+</body>
+</html>
