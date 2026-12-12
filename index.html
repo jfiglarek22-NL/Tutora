@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutora - Learn & Share</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f8fafc;
+  color: #172033;
+}
+
+header {
+  height: 75px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+  border-bottom: 1px solid #e8edf3;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 800;
+  color: #172033;
+}
+
+.logo span { color: #536dfe; }
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+nav a {
+  text-decoration: none;
+  color: #475569;
+  font-size: 14px;
+}
+
+.button {
+  background: #536dfe;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.hero {
+  background: #101a32;
+  color: white;
+  padding: 100px 20px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 6vw, 65px);
+  line-height: 1.15;
+  margin-bottom: 22px;
+}
+
+.hero h1 span { color: #8295ff; }
+
+.hero p {
+  color: #c1cbe0;
+  font-size: 17px;
+  margin-bottom: 30px;
+}
+
+.search {
+  max-width: 570px;
+  margin: auto;
+  display: flex;
+  background: white;
+  padding: 6px;
+  border-radius: 10px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 14px;
+  font-size: 15px;
+}
+
+.search button {
+  border: none;
+  background: #536dfe;
+  color: white;
+  padding: 0 22px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+section {
+  max-width: 1200px;
+  margin: auto;
+  padding: 65px 25px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 27px;
+}
+
+.section-heading h2 {
+  font-size: 27px;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.category {
+  padding: 30px 20px;
+  border-radius: 13px;
+  color: white;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.category:hover {
+  transform: translateY(-4px);
+}
+
+.category h3 { margin-top: 15px; }
+.category p { margin-top: 7px; font-size: 13px; opacity: .8; }
+
+.c1 { background: #31568e; }
+.c2 { background: #7051a3; }
+.c3 { background: #34745e; }
+.c4 { background: #a45d37; }
+
+.tutorials {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 23px;
+}
+
+.tutorial {
+  background: white;
+  border: 1px solid #e6eaf0;
+  border-radius: 13px;
+  overflow: hidden;
+  transition: .2s;
+}
+
+.tutorial:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px #17203312;
+}
+
+.thumb {
+  height: 175px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 55px;
+}
+
+.tutorial-info { padding: 20px; }
+
+.tag {
+  color: #536dfe;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.tutorial-info h3 {
+  margin: 12px 0 8px;
+}
+
+.tutorial-info p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.price {
+  margin-top: 15px;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.creator {
+  background: #101a32;
+  color: white;
+  max-width: 1150px;
+  margin: 20px auto 70px;
+  border-radius: 18px;
+  padding: 65px 35px;
+  text-align: center;
+}
+
+.creator h2 {
+  font-size: 34px;
+  margin-bottom: 15px;
+}
+
+.creator p {
+  color: #c1cbe0;
+  margin-bottom: 27px;
+}
+
+footer {
+  background: #101a32;
+  color: #c1cbe0;
+  padding: 35px;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media(max-width: 750px) {
+  header { padding: 0 5%; }
+  nav { gap: 12px; }
+  nav a { font-size: 12px; }
+  .categories { grid-template-columns: repeat(2, 1fr); }
+  .tutorials { grid-template-columns: 1fr; }
+  .creator { margin: 15px; }
+}
+
+@media(max-width: 430px) {
+  nav a:first-child { display: none; }
+  .hero { padding: 75px 18px; }
+  .search button { padding: 0 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Tutora<span>.</span></div>
+  <nav>
+    <a href="#categories">Categories</a>
+    <a href="#tutorials">Explore</a>
+    <a href="#creator">Become a creator</a>
+    <a href="#creator" class="button">Get started</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Learn something.<br><span>Share everything.</span></h1>
+  <p>Discover new skills. Learn from creators. Share your knowledge.</p>
+
+  <div class="search">
+    <input id="searchInput" type="text"
+      placeholder="What do you want to learn?">
+    <button onclick="searchTutorials()">Search</button>
+  </div>
+</div>
+
+<section id="categories">
+  <div class="section-heading">
+    <h2>Explore categories</h2>
+  </div>
+
+  <div class="categories">
+    <div class="category c1" onclick="filterCategory('Technology')">
+      <div style="font-size:30px">💻</div>
+      <h3>Technology</h3>
+      <p>Learn digital skills</p>
+    </div>
+
+    <div class="category c2" onclick="filterCategory('Design')">
+      <div style="font-size:30px">🎨</div>
+      <h3>Design</h3>
+      <p>Unlock your creativity</p>
+    </div>
+
+    <div class="category c3" onclick="filterCategory('Business')">
+      <div style="font-size:30px">📈</div>
+      <h3>Business</h3>
+      <p>Build your future</p>
+    </div>
+
+    <div class="category c4" onclick="filterCategory('Creative')">
+      <div style="font-size:30px">🎬</div>
+      <h3>Creative</h3>
+      <p>Create something amazing</p>
+    </div>
+  </div>
+</section>
+
+<section id="tutorials">
+  <div class="section-heading">
+    <h2>Discover tutorials</h2>
+    <a href="#" onclick="showAll(event)"
+       style="color:#536dfe;text-decoration:none">Show all</a>
+  </div>
+
+  <div class="tutorials" id="tutorialList">
+
+    <article class="tutorial" data-category="Technology">
+      <div class="thumb" style="background:#e1eaff">💻</div>
+      <div class="tutorial-info">
+        <span class="tag">TECHNOLOGY</span>
+        <h3>Learn Web Development</h3>
+        <p>Start building your own websites and learn the basics of coding.</p>
+        <div class="price">Free preview</div>
+      </div>
+    </article>
+
+    <article class="tutorial" data-category="Design">
+      <div class="thumb" style="background:#eee4ff">🎨</div>
+      <div class="tutorial-info">
+        <span class="tag">DESIGN</span>
+        <h3>Master Graphic Design</h3>
+        <p>Learn how to create beautiful and professional designs.</p>
+        <div class="price">Free preview</div>
+      </div>
+    </article>
+
+    <article class="tutorial" data-category="Creative">
+      <div class="thumb" style="background:#ffeadf">🎬</div>
+      <div class="tutorial-info">
+        <span class="tag">CREATIVE</span>
+        <h3>Video Editing Basics</h3>
+        <p>Discover the basics of editing and creating videos.</p>
+        <div class="price">Free preview</div>
+      </div>
+    </article>
+
+    <article class="tutorial" data-category="Business">
+      <div class="thumb" style="background:#dcf4e8">📊</div>
+      <div class="tutorial-info">
+        <span class="tag">BUSINESS</span>
+        <h3>Start Your Online Business</h3>
+        <p>Discover the fundamentals of starting an online business.</p>
+        <div class="price">Free preview</div>
+      </div>
+    </article>
+
+    <article class="tutorial" data-category="Technology">
+      <div class="thumb" style="background:#e5edff">🤖</div>
+      <div class="tutorial-info">
+        <span class="tag">TECHNOLOGY</span>
+        <h3>Introduction to AI</h3>
+        <p>Discover artificial intelligence and its possibilities.</p>
+        <div class="price">Free preview</div>
+      </div>
+    </article>
+
+    <article class="tutorial" data-category="Creative">
+      <div class="thumb" style="background:#fff0d9">📸</div>
+      <div class="tutorial-info">
+        <span class="tag">CREATIVE</span>
+        <h3>Photography Essentials</h3>
+        <p>Learn the fundamentals of taking better photographs.</p>
+        <div class="price">Free preview</div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<div class="creator" id="creator">
+  <h2>Have knowledge to share?</h2>
+  <p>Become a creator, publish tutorials and build your audience.</p>
+  <a href="mailto:hello@tutora.example"
+     class="button">Become a creator</a>
+</div>
+
+<footer>
+  <div class="logo" style="color:white">Tutora<span>.</span></div>
+  <p style="margin-top:12px">Learn. Create. Share.</p>
+  <p style="margin-top:15px">© 2026 Tutora. All rights reserved.</p>
+</footer>
+
+<script>
+function searchTutorials() {
+  const query = document.getElementById('searchInput')
+    .value.toLowerCase();
+
+  document.querySelectorAll('.tutorial').forEach(card => {
+    card.style.display = card.innerText.toLowerCase()
+      .includes(query) ? '' : 'none';
+  });
+
+  document.getElementById('tutorials').scrollIntoView({
+    behavior: 'smooth'
+  });
+}
+
+function filterCategory(category) {
+  document.getElementById('searchInput').value = category;
+  searchTutorials();
+}
+
+function showAll(event) {
+  event.preventDefault();
+  document.getElementById('searchInput').value = '';
+  searchTutorials();
+}
+</script>
+
+</body>
+</html>
