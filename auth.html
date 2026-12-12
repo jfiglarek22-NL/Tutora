@@ -277,6 +277,12 @@ function showMessage(text, error = false) {
 }
 
 function updateAccount(session) {
+
+  if (session) {
+    window.location.replace("dashboard.html");
+    return;
+  }
+
   document.getElementById("authPanel").hidden = !!session;
   document.getElementById("account").hidden = !session;
 
