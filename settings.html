@@ -195,7 +195,50 @@ footer {
 
         <p id="profileMessage" class="message" role="status"></p>
     </div>
+<div class="card">
+    <h2>Public profile</h2>
 
+    <p style="color:#64748b; font-size:14px;">
+        Create your public creator profile.
+    </p>
+
+    <form id="publicProfileForm">
+
+        <label for="username">Username</label>
+
+        <input id="username"
+            type="text"
+            minlength="3"
+            maxlength="30"
+            pattern="[A-Za-z0-9_]+"
+            placeholder="Your creator username"
+            required>
+
+        <label for="bio">Bio</label>
+
+        <textarea id="bio"
+            maxlength="500"
+            placeholder="Tell students about yourself..."
+            style="width:100%; min-height:120px;
+            padding:12px; border:1px solid #e5e7eb;
+            border-radius:8px; box-sizing:border-box;
+            font:inherit; resize:vertical;"></textarea>
+
+        <p style="color:#64748b; font-size:13px;">
+            Your username and bio will be public.
+            Avoid sharing personal information.
+        </p>
+
+        <button id="savePublicProfile"
+            type="submit" disabled>
+            Save public profile
+        </button>
+
+    </form>
+
+    <p id="publicProfileMessage"
+        class="message" role="status"></p>
+</div>
     <div class="card">
         <h2>Change password</h2>
 
