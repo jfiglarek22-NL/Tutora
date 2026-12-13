@@ -433,9 +433,84 @@ if (!data.video_path) {
 }
 
 }
+async function loadReviews() {
 
+    const tutorialId = new URLSearchParams(
+        window.location.search
+    ).get("id");
+
+    const { data: reviews, error } = await client
+        .from("reviews")
+        .select("rating, comment, created_at")
+        .eq("tutorial_id", tutorialId)
+        .order("created_at", { ascending: false });
+
+    const list = document.getElementById("reviewsList");
+
+    if (error) {
+        list.textContent = "Unable to load reviews.";
+        console.error(error);
+        return;
+    }
+
+    const count = reviews.length;
+
+    const average = count
+        ? reviews.reduce((sum, r) => sum + r.rating, 0) / count
+        : 0;
+
+    document.getElementById("averageRating")
+        .textContent = average.toFixed(1);
+
+    document.getElementById("averageStars")
+        .textContent =
+            "★".repeat(Math.round(average)) +
+            "☆".repeat(5 - Math.round(average));
+
+    document.getElementById("reviewCount")
+        .textContent = count + (count === 1 ? " review" : " reviews");
+
+    list.replaceChildren();
+
+    if (count === 0) {
+        list.textContent = "No reviews yet.";
+        return;
+    }
+
+    reviews.forEach(review => {
+
+        const item = document.createElement("div");
+
+        item.style.cssText =
+            "border-top:1px solid #e5e7eb;padding:20px 0;";
+
+        const name = document.createElement("strong");
+        name.textContent = "Student";
+
+        const stars = document.createElement("p");
+        stars.style.color = "#f5b301";
+        stars.textContent =
+            "★".repeat(review.rating) +
+            "☆".repeat(5 - review.rating);
+
+        const comment = document.createElement("p");
+        comment.textContent = review.comment;
+        comment.style.overflowWrap = "anywhere";
+
+        const date = document.createElement("small");
+        date.style.color = "#64748b";
+        date.textContent = new Date(
+            review.created_at
+        ).toLocaleDateString();
+
+        item.append(name, stars, comment, date);
+        list.appendChild(item);
+
+    });
+
+}
 loadTutorial();
-
+loadReviews();
 </script>
 
 </body>
