@@ -219,7 +219,27 @@ footer {
         </button>
     </div>
 
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:15px; flex-wrap:wrap;">
+
     <h2>Explore tutorials</h2>
+
+    <select id="sortSelect"
+            aria-label="Sort tutorials"
+            style="padding:12px 16px; border:1px solid #e5e7eb; border-radius:8px; background:white; color:#334155; font-size:14px; cursor:pointer;">
+
+        <option value="newest">Newest first</option>
+
+        <option value="rating">Highest rated</option>
+
+        <option value="reviews">Most reviewed</option>
+
+        <option value="price-low">Price: Low to high</option>
+
+        <option value="price-high">Price: High to low</option>
+
+    </select>
+
+</div>
 
     <p id="status">Loading tutorials...</p>
 
@@ -294,7 +314,35 @@ function renderTutorials() {
 
         return matchesCategory && matchesSearch;
     });
+const sort = document.getElementById("sortSelect").value;
 
+function getAverageRating(tutorial) {
+    const reviews = tutorial.reviews || [];
+
+    return reviews.length > 0
+        ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviews.length
+        : 0;
+}
+
+if (sort === "price-low") {
+
+    filtered.sort((a, b) => Number(a.price) - Number(b.price));
+
+} else if (sort === "price-high") {
+
+    filtered.sort((a, b) => Number(b.price) - Number(a.price));
+
+} else if (sort === "highest-rated") {
+
+    filtered.sort((a, b) => getAverageRating(b) - getAverageRating(a));
+
+} else if (sort === "most-reviewed") {
+
+    filtered.sort((a, b) =>
+        (b.reviews || []).length - (a.reviews || []).length
+    );
+
+}
     const container = document.getElementById("tutorials");
 
     container.replaceChildren();
@@ -421,7 +469,8 @@ document.querySelectorAll(".filter").forEach(button => {
 
 document.getElementById("searchInput")
     .addEventListener("input", renderTutorials);
-
+document.getElementById("sortSelect")
+    .addEventListener("change", renderTutorials);
 const urlParams = new URLSearchParams(window.location.search);
 
 const categoryFromURL = urlParams.get("category");
