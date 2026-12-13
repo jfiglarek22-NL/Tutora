@@ -453,11 +453,13 @@ async function loadTutorials() {
                     img.loading = "eager";
                     img.referrerPolicy = "no-referrer";
 
-                    img.onload = () => {
-                        thumbnail.replaceChildren(img);
-                    };
+                    img.onerror = () => {
+    thumbnail.textContent =
+        icons[tutorial.category] || "📚";
+};
 
-                    img.src = url.href;
+thumbnail.replaceChildren(img);
+img.src = url.href;
 
                 }
 
