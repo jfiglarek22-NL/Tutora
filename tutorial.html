@@ -509,8 +509,137 @@ async function loadReviews() {
     });
 
 }
+async function setupReviewForm() {
+
+    const tutorialId = new URLSearchParams(
+        window.location.search
+    ).get("id");
+
+    const { data: auth } = await client.auth.getUser();
+
+    const user = auth?.user;
+
+    if (!user || !tutorialId) return;
+
+    const { data: tutorial, error: tutorialError } = await client
+        .from("tutorials")
+        .select("id, creator_id, price, published")
+        .eq("id", tutorialId)
+        .single();
+
+    if (tutorialError || !tutorial) return;
+
+    if (!tutorial.published) return;
+
+    if (tutorial.creator_id === user.id) return;
+
+    if (Number(tutorial.price) !== 0) {
+
+        const { data: purchase, error: purchaseError } =
+            await client
+                .from("purchases")
+                .select("id")
+                .eq("user_id", user.id)
+                .eq("tutorial_id", tutorialId)
+                .maybeSingle();
+
+        if (purchaseError || !purchase) return;
+
+    }
+
+    const form = document.getElementById("reviewForm");
+    const comment = document.getElementById("reviewComment");
+    const submit = document.getElementById("submitReview");
+    const message = document.getElementById("reviewMessage");
+    const stars = document.querySelectorAll(".rating-star");
+
+    let selectedRating = 0;
+
+    const { data: existingReview, error: reviewError } =
+        await client
+            .from("reviews")
+            .select("id, rating, comment")
+            .eq("tutorial_id", tutorialId)
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+    if (reviewError) {
+        message.textContent = "Unable to load your review.";
+        return;
+    }
+
+    if (existingReview) {
+        message.textContent = "You have already reviewed this tutorial.";
+        return;
+    }
+
+    form.hidden = false;
+
+    stars.forEach(star => {
+
+        star.onclick = () => {
+
+            selectedRating = Number(star.dataset.rating);
+
+            stars.forEach(s => {
+
+                const active =
+                    Number(s.dataset.rating) <= selectedRating;
+
+                s.textContent = active ? "★" : "☆";
+
+                s.setAttribute("aria-pressed", String(active));
+
+            });
+
+            submit.disabled = false;
+
+        };
+
+    });
+
+    submit.onclick = async () => {
+
+        if (selectedRating < 1 || selectedRating > 5) return;
+
+        submit.disabled = true;
+
+        submit.textContent = "Submitting...";
+
+        const { error } = await client
+            .from("reviews")
+            .insert({
+                tutorial_id: tutorialId,
+                user_id: user.id,
+                rating: selectedRating,
+                comment: comment.value.trim()
+            });
+
+        if (error) {
+
+            message.textContent = error.message;
+            message.style.color = "red";
+
+            submit.disabled = false;
+            submit.textContent = "Submit review";
+
+            return;
+
+        }
+
+        message.textContent = "Review submitted successfully!";
+        message.style.color = "green";
+
+        form.hidden = true;
+
+        await loadReviews();
+
+    };
+
+}    
 loadTutorial();
 loadReviews();
+setupReviewForm().catch(console.error);
 </script>
 
 </body>
