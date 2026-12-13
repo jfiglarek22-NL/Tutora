@@ -336,9 +336,26 @@ function renderTutorials() {
 
         content.append(category, title, description, price);
 
-        card.append(thumbnail, content);
+       card.append(thumbnail, content);
 
-        container.appendChild(card);
+card.style.cursor = "pointer";
+card.tabIndex = 0;
+card.setAttribute("role", "link");
+
+function openTutorial() {
+    window.location.href =
+        "tutorial.html?id=" + encodeURIComponent(tutorial.id);
+}
+
+card.addEventListener("click", openTutorial);
+
+card.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        openTutorial();
+    }
+});
+
+container.appendChild(card);
     });
 }
 
