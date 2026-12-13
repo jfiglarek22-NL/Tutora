@@ -450,7 +450,7 @@ async function loadTutorials() {
                     const img = document.createElement("img");
 
                     img.alt = tutorial.title;
-                    img.loading = "lazy";
+                    img.loading = "eager";
                     img.referrerPolicy = "no-referrer";
 
                     img.onload = () => {
