@@ -189,8 +189,8 @@ footer {
                 <div class="price" id="price"></div>
 
                 <button id="buyButton" disabled>
-                    Coming soon
-                </button>
+    Buy tutorial
+</button>
 
                 <p class="description">
                     Learn at your own pace.
@@ -268,10 +268,10 @@ async function loadTutorial() {
         ? "Free"
         : "€" + Number(data.price).toFixed(2);
 
-    document.getElementById("buyButton").textContent =
-        Number(data.price) === 0
-        ? "Start learning — coming soon"
-        : "Buy tutorial — coming soon";
+   document.getElementById("buyButton").textContent =
+    Number(data.price) === 0
+    ? "Start learning"
+    : "Buy tutorial";
 
     document.getElementById("loading").hidden = true;
     document.getElementById("tutorial").hidden = false;
@@ -338,6 +338,17 @@ if (!data.video_path) {
 } else {
 
     videoMessage.textContent = "🔒 Purchase this tutorial to watch.";
+
+    buyButton.textContent = "Buy tutorial";
+
+    buyButton.disabled = false;
+
+    buyButton.onclick = () => {
+        window.location.href =
+            "checkout.html?id=" + encodeURIComponent(data.id);
+    };
+
+}
 
 }
 }
