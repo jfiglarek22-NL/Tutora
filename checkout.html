@@ -451,10 +451,47 @@ async function loadCheckout() {
 
     document.getElementById("checkoutContent").hidden = false;
 
-    showMessage(
-        "Test purchase processing will be connected next.",
-        true
-    );
+    purchaseButton.disabled = false;
+
+purchaseButton.onclick = async () => {
+
+    purchaseButton.disabled = true;
+    purchaseButton.textContent = "Processing...";
+
+    try {
+
+        const { error } = await client.rpc(
+            "complete_test_purchase",
+            {
+                p_tutorial_id: tutorialId
+            }
+        );
+
+        if (error) throw error;
+
+        showMessage(
+            "Test purchase successful!",
+            true
+        );
+
+        purchaseButton.textContent = "Purchase complete!";
+
+        setTimeout(() => {
+            window.location.href = tutorialUrl;
+        }, 1500);
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+        purchaseButton.disabled = false;
+
+        purchaseButton.textContent =
+            "Complete test purchase — " + money(tutorial.price);
+
+    }
+
+};
 
 }
 
