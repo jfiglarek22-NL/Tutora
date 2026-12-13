@@ -285,7 +285,23 @@ const { data: auth } = await client.auth.getUser();
 const user = auth?.user;
 const isOwner = user && user.id === data.creator_id;
 const isFree = Number(data.price) === 0;
+let hasPurchased = false;
 
+if (user) {
+    const { data: purchase, error: purchaseError } =
+        await client
+            .from("purchases")
+            .select("id")
+            .eq("user_id", user.id)
+            .eq("tutorial_id", data.id)
+            .maybeSingle();
+
+    if (purchaseError) {
+        console.error(purchaseError);
+    } else {
+        hasPurchased = !!purchase;
+    }
+}
 if (!data.video_path) {
 
     videoMessage.textContent = "No video available yet.";
@@ -294,7 +310,7 @@ if (!data.video_path) {
 
     videoMessage.textContent = "Log in to watch this tutorial.";
 
-} else if (isOwner || isFree) {
+} else if (isOwner || isFree || hasPurchased) {
 
     const { data: signedData, error: videoError } =
         await client.storage
