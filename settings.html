@@ -203,7 +203,34 @@ footer {
     </p>
 
     <form id="publicProfileForm">
+<label for="avatarFile">Profile picture</label>
 
+<div style="margin:15px 0;">
+    <img id="avatarPreview"
+         alt="Profile picture preview"
+         hidden
+         style="width:100px;
+                height:100px;
+                border-radius:50%;
+                object-fit:cover;
+                border:2px solid #e5e7eb;">
+</div>
+
+<input id="avatarFile"
+       type="file"
+       accept="image/jpeg,image/png,image/webp">
+
+<p style="color:#64748b; font-size:13px;">
+    JPG, PNG or WebP. Maximum 2 MB.
+    Your avatar will be public.
+    You can use a logo or illustration.
+</p>
+
+<button id="removeAvatar"
+        type="button" disabled
+        style="background:#64748b; margin-bottom:20px;">
+    Remove profile picture
+</button>
         <label for="username">Username</label>
 
         <input id="username"
@@ -327,7 +354,7 @@ passwordButton.disabled = false;
     const { data: profile, error: profileError } =
         await client
             .from("profiles")
-            .select("username, bio")
+            .select("username, bio, avatar_url")
             .eq("id", user.id)
             .maybeSingle();
 
@@ -338,7 +365,18 @@ passwordButton.disabled = false;
 
     document.getElementById("bio").value =
         profile?.bio || "";
+const avatarPreview = document.getElementById("avatarPreview");
+const removeAvatar = document.getElementById("removeAvatar");
 
+if (profile?.avatar_url) {
+    avatarPreview.src = profile.avatar_url;
+    avatarPreview.hidden = false;
+    removeAvatar.disabled = false;
+} else {
+    avatarPreview.removeAttribute("src");
+    avatarPreview.hidden = true;
+    removeAvatar.disabled = true;
+}
     document.getElementById("savePublicProfile").disabled = false;
 }
 
@@ -421,13 +459,52 @@ document.getElementById("publicProfileForm")
       if (userError || !data.user) {
         throw new Error("Please log in again.");
       }
+let avatarUrl = null;
 
+const avatarFile =
+    document.getElementById("avatarFile").files[0];
+
+if (avatarFile) {
+
+    const allowedTypes = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+    };
+
+    const extension = allowedTypes[avatarFile.type];
+
+    if (!extension) {
+        throw new Error("Please select a JPG, PNG or WebP image.");
+    }
+
+    if (avatarFile.size > 2 * 1024 * 1024) {
+        throw new Error("Profile picture must be smaller than 2 MB.");
+    }
+
+    const avatarPath =
+        data.user.id + "/" +
+        crypto.randomUUID() + "." + extension;
+
+    const { error: uploadError } = await client.storage
+        .from("avatars")
+        .upload(avatarPath, avatarFile);
+
+    if (uploadError) throw uploadError;
+
+    const { data: avatarData } = client.storage
+        .from("avatars")
+        .getPublicUrl(avatarPath);
+
+    avatarUrl = avatarData.publicUrl;
+}
       const { error: profileError } = await client
         .from("profiles")
         .upsert({
           id: data.user.id,
-          username: username,
-          bio: bio
+username: username,
+bio: bio,
+...(avatarUrl ? { avatar_url: avatarUrl } : {})
         }, {
           onConflict: "id"
         });
@@ -440,7 +517,15 @@ document.getElementById("publicProfileForm")
 
         throw profileError;
       }
+if (avatarUrl) {
+    const preview = document.getElementById("avatarPreview");
 
+    preview.src = avatarUrl;
+    preview.hidden = false;
+
+    document.getElementById("avatarFile").value = "";
+    document.getElementById("removeAvatar").disabled = false;
+}
       showMessage(
         "publicProfileMessage",
         "Public profile saved successfully!",
@@ -458,9 +543,126 @@ document.getElementById("publicProfileForm")
     }
 
   });
+document.getElementById("avatarFile")
+.addEventListener("change", (event) => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type) ||
+        file.size > 2 * 1024 * 1024) {
+
+        event.target.value = "";
+
+        showMessage(
+            "publicProfileMessage",
+            "Choose a JPG, PNG or WebP image under 2 MB.",
+            false
+        );
+
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        const preview =
+            document.getElementById("avatarPreview");
+
+        preview.src = reader.result;
+        preview.hidden = false;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+
+document.getElementById("removeAvatar")
+.addEventListener("click", async () => {
+
+    const button = document.getElementById("removeAvatar");
+    button.disabled = true;
+
+    try {
+        const { data, error: userError } =
+            await client.auth.getUser();
+
+        if (userError || !data.user) {
+            throw new Error("Please log in again.");
+        }
+
+        const { data: profile, error: readError } = await client
+    .from("profiles")
+    .select("avatar_url")
+    .eq("id", data.user.id)
+    .single();
+
+if (readError) throw readError;
+
+if (profile.avatar_url) {
+    const prefix = client.storage
+        .from("avatars")
+        .getPublicUrl("").data.publicUrl;
+
+    if (!profile.avatar_url.startsWith(prefix)) {
+        throw new Error("Invalid avatar URL.");
+    }
+
+    const path = decodeURIComponent(
+        profile.avatar_url.slice(prefix.length)
+    );
+
+    if (!path.startsWith(data.user.id + "/")) {
+        throw new Error("Invalid avatar path.");
+    }
+
+    const { error: deleteError } = await client.storage
+        .from("avatars")
+        .remove([path]);
+
+    if (deleteError) throw deleteError;
+}
+
+const { error } = await client
+    .from("profiles")
+    .update({ avatar_url: null })
+    .eq("id", data.user.id);
+
+if (error) throw error;
+
+        const preview =
+            document.getElementById("avatarPreview");
+
+        preview.removeAttribute("src");
+        preview.hidden = true;
+
+        document.getElementById("avatarFile").value = "";
+
+        showMessage(
+            "publicProfileMessage",
+            "Profile picture removed successfully!",
+            true
+        );
+
+    } catch (error) {
+        button.disabled = false;
+
+        showMessage(
+            "publicProfileMessage",
+            error.message,
+            false
+        );
+    }
+});
 document.getElementById("passwordForm")
 .addEventListener("submit", async (event) => {
-
     event.preventDefault();
 
     const password =
