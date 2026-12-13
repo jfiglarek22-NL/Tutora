@@ -302,7 +302,7 @@ h1 {
       <div class="stat">
         <div class="icon">🎬</div>
         <p>My tutorials</p>
-        <h2>0</h2>
+        <h2 id="tutorialCount">0</h2>
       </div>
 
       <div class="stat">
@@ -380,8 +380,17 @@ async function checkUser() {
       return;
     }
 
-    document.getElementById("userEmail").textContent =
-      data.user.email;
+    const { count, error: countError } = await client
+    .from("tutorials")
+    .select("id", { count: "exact", head: true })
+    .eq("creator_id", data.user.id);
+
+if (!countError) {
+    document.getElementById("tutorialCount").textContent = count ?? 0;
+} else {
+    document.getElementById("tutorialCount").textContent = "—";
+    console.error(countError);
+}
 
     document.getElementById("loading").hidden = true;
     document.getElementById("app").hidden = false;
