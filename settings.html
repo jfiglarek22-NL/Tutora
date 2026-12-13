@@ -313,14 +313,32 @@ async function loadProfile() {
         return;
     }
 
+    const user = data.user;
+
     document.getElementById("email").value =
-        data.user.email || "";
+        user.email || "";
 
     document.getElementById("name").value =
-        data.user.user_metadata?.full_name || "";
+        user.user_metadata?.full_name || "";
+
+    passwordButton.disabled = false;
+
+    const { data: profile, error: profileError } =
+        await client
+            .from("profiles")
+            .select("username, bio")
+            .eq("id", user.id)
+            .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    document.getElementById("username").value =
+        profile?.username || "";
+
+    document.getElementById("bio").value =
+        profile?.bio || "";
 
     profileButton.disabled = false;
-    passwordButton.disabled = false;
 }
 
 document.getElementById("profileForm")
@@ -328,16 +346,57 @@ document.getElementById("profileForm")
 
     event.preventDefault();
 
-    const name = document.getElementById("name").value.trim();
+    const name =
+        document.getElementById("name").value.trim();
+
+    const username =
+        document.getElementById("username").value.trim().toLowerCase();
+
+    const bio =
+        document.getElementById("bio").value.trim();
 
     if (!name) {
         showMessage("profileMessage", "Enter your name.", false);
         return;
     }
 
+    if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+        showMessage(
+            "profileMessage",
+            "Username must contain 3-30 letters, numbers or underscores.",
+            false
+        );
+        return;
+    }
+
     profileButton.disabled = true;
 
     try {
+
+        const { data, error: userError } =
+            await client.auth.getUser();
+
+        if (userError || !data.user) {
+            throw new Error("Please log in again.");
+        }
+
+        const { error: profileError } = await client
+            .from("profiles")
+            .upsert({
+                id: data.user.id,
+                username: username,
+                bio: bio
+            }, {
+                onConflict: "id"
+            });
+
+        if (profileError) {
+            if (profileError.code === "23505") {
+                throw new Error("This username is already taken.");
+            }
+
+            throw profileError;
+        }
 
         const { error } = await client.auth.updateUser({
             data: {
@@ -364,7 +423,6 @@ document.getElementById("profileForm")
     }
 
 });
-
 document.getElementById("passwordForm")
 .addEventListener("submit", async (event) => {
 
