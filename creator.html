@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Creator | Tutora</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #111827;
+}
+
+header {
+    background: white;
+    padding: 20px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 800;
+    color: #111827;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #5361f5;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #334155;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #5361f5;
+}
+
+.hero {
+    background: #111b2e;
+    color: white;
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.avatar {
+    width: 95px;
+    height: 95px;
+    border-radius: 50%;
+    background: #5361f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: bold;
+    margin: 0 auto 20px;
+}
+
+.hero h1 {
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+.hero p {
+    color: #cbd5e1;
+    max-width: 600px;
+    margin: 15px auto;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.creator-label {
+    font-size: 13px;
+    color: #a5b4fc;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.stat {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #e5e7eb;
+}
+
+.stat h2 {
+    margin: 0 0 8px;
+}
+
+.stat p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+#tutorials {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px #00000012;
+}
+
+.thumbnail {
+    height: 160px;
+    background: #111b2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+}
+
+.thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.content {
+    padding: 18px;
+}
+
+.category {
+    color: #5361f5;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.content h3 {
+    margin: 10px 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.price {
+    font-size: 19px;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.rating {
+    color: #f5b301;
+    margin: 10px 0;
+    font-size: 17px;
+}
+
+.rating span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+#status {
+    color: #64748b;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 18px;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    .stats {
+        gap: 8px;
+    }
+
+    .stat {
+        padding: 15px 5px;
+    }
+
+    .stat h2 {
+        font-size: 20px;
+    }
+
+    .stat p {
+        font-size: 11px;
+    }
+
+    #tutorials {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <a class="logo" href="index.html">
+        Tutora<span>.</span>
+    </a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explore</a>
+        <a href="dashboard.html">Dashboard</a>
+    </nav>
+
+</header>
+
+<section class="hero">
+
+    <div class="avatar" id="avatar">?</div>
+
+    <h1 id="username">Loading creator...</h1>
+
+    <p id="bio"></p>
+
+    <div class="creator-label">
+        Creator on Tutora
+    </div>
+
+</section>
+
+<main class="container">
+
+    <div class="stats">
+
+        <div class="stat">
+            <h2 id="tutorialCount">0</h2>
+            <p>Tutorials</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="averageRating">—</h2>
+            <p>Average rating</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="reviewCount">0</h2>
+            <p>Reviews</p>
+        </div>
+
+    </div>
+
+    <h2>Published tutorials</h2>
+
+    <p id="status">Loading tutorials...</p>
+
+    <div id="tutorials"></div>
+
+</main>
+
+<footer>
+    © 2026 Tutora. Learn. Create. Share.
+</footer>
+
+<script>
+
+const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const params = new URLSearchParams(window.location.search);
+const creatorId = params.get("id");
+
+const icons = {
+    Technology: "💻",
+    Design: "🎨",
+    Business: "📈",
+    Creative: "🎬"
+};
+
+async function loadCreator() {
+
+    if (!creatorId) {
+
+        document.getElementById("username").textContent =
+            "Creator not found";
+
+        document.getElementById("status").textContent =
+            "No creator selected.";
+
+        return;
+    }
+
+    const { data: profile, error } = await client
+        .from("profiles")
+        .select("id, username, bio")
+        .eq("id", creatorId)
+        .maybeSingle();
+
+    if (error || !profile) {
+
+        document.getElementById("username").textContent =
+            "Creator not found";
+
+        document.getElementById("status").textContent =
+            "This creator profile is unavailable.";
+
+        return;
+    }
+
+    document.getElementById("username").textContent =
+        "@" + profile.username;
+
+    document.getElementById("avatar").textContent =
+        profile.username.charAt(0).toUpperCase();
+
+    document.getElementById("bio").textContent =
+        profile.bio || "This creator has not added a bio yet.";
+
+    document.title = profile.username + " | Tutora";
+
+    await loadTutorials();
+
+}
+
+async function loadTutorials() {
+
+    const { data, error } = await client
+        .from("tutorials")
+        .select("id, title, description, category, price, thumbnail_url, reviews(rating)")
+        .eq("creator_id", creatorId)
+        .eq("published", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        document.getElementById("status").textContent =
+            "Unable to load tutorials.";
+
+        console.error(error);
+        return;
+    }
+
+    const tutorials = data || [];
+
+    const allReviews = tutorials.flatMap(
+        tutorial => tutorial.reviews || []
+    );
+
+    const average = allReviews.length > 0
+        ? allReviews.reduce(
+            (sum, review) => sum + Number(review.rating), 0
+        ) / allReviews.length
+        : 0;
+
+    document.getElementById("tutorialCount").textContent =
+        tutorials.length;
+
+    document.getElementById("reviewCount").textContent =
+        allReviews.length;
+
+    document.getElementById("averageRating").textContent =
+        allReviews.length > 0 ? average.toFixed(1) : "—";
+
+    document.getElementById("status").textContent =
+        tutorials.length === 0
+        ? "This creator has not published any tutorials yet."
+        : tutorials.length + " tutorial(s) found";
+
+    const container = document.getElementById("tutorials");
+
+    container.replaceChildren();
+
+    tutorials.forEach(tutorial => {
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "link");
+
+        const thumbnail = document.createElement("div");
+        thumbnail.className = "thumbnail";
+
+        thumbnail.textContent =
+            icons[tutorial.category] || "📚";
+
+        if (tutorial.thumbnail_url) {
+
+            try {
+
+                const url = new URL(tutorial.thumbnail_url);
+
+                if (
+                    url.protocol === "https:" &&
+                    url.origin === new URL(SUPABASE_URL).origin
+                ) {
+
+                    const img = document.createElement("img");
+
+                    img.alt = tutorial.title;
+                    img.loading = "lazy";
+                    img.referrerPolicy = "no-referrer";
+
+                    img.onload = () => {
+                        thumbnail.replaceChildren(img);
+                    };
+
+                    img.src = url.href;
+
+                }
+
+            } catch (error) {
+                console.error(error);
+            }
+
+        }
+
+        const content = document.createElement("div");
+        content.className = "content";
+
+        const category = document.createElement("div");
+        category.className = "category";
+        category.textContent = tutorial.category;
+
+        const title = document.createElement("h3");
+        title.textContent = tutorial.title;
+
+        const description = document.createElement("p");
+        description.className = "description";
+        description.textContent = tutorial.description;
+
+        const price = document.createElement("div");
+        price.className = "price";
+
+        price.textContent =
+            Number(tutorial.price) === 0
+            ? "Free"
+            : "€" + Number(tutorial.price).toFixed(2);
+
+        const reviews = tutorial.reviews || [];
+
+        const averageRating = reviews.length > 0
+            ? reviews.reduce(
+                (sum, review) => sum + Number(review.rating), 0
+            ) / reviews.length
+            : 0;
+
+        const rating = document.createElement("div");
+        rating.className = "rating";
+
+        const rounded = Math.max(
+            0, Math.min(5, Math.round(averageRating))
+        );
+
+        rating.textContent =
+            "★".repeat(rounded) +
+            "☆".repeat(5 - rounded) + " ";
+
+        const ratingText = document.createElement("span");
+
+        ratingText.textContent = reviews.length > 0
+            ? averageRating.toFixed(1) + " (" + reviews.length + ")"
+            : "No reviews yet";
+
+        rating.appendChild(ratingText);
+
+        content.append(
+            category,
+            title,
+            rating,
+            description,
+            price
+        );
+
+        card.append(thumbnail, content);
+
+        function openTutorial() {
+
+            window.location.href =
+                "tutorial.html?id=" +
+                encodeURIComponent(tutorial.id);
+
+        }
+
+        card.addEventListener("click", openTutorial);
+
+        card.addEventListener("keydown", event => {
+
+            if (event.key === "Enter") {
+                openTutorial();
+            }
+
+        });
+
+        container.appendChild(card);
+
+    });
+
+}
+
+loadCreator().catch(error => {
+
+    console.error(error);
+
+    document.getElementById("status").textContent =
+        "Something went wrong.";
+
+});
+
+</script>
+
+</body>
+</html>
