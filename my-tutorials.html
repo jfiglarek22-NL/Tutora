@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My tutorials | Tutora</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f5f9;
+    color: #111a30;
+}
+
+header {
+    background: white;
+    padding: 20px 30px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 900;
+}
+
+.logo span {
+    color: #536dfe;
+}
+
+a {
+    color: #536dfe;
+    text-decoration: none;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+h1 {
+    margin-bottom: 8px;
+}
+
+p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary {
+    background: #536dfe;
+    color: white;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.thumbnail {
+    height: 160px;
+    background: #111a30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+}
+
+.content {
+    padding: 20px;
+}
+
+.category {
+    color: #536dfe;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status {
+    display: inline-block;
+    background: #eef0f7;
+    color: #64748b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.published {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.price {
+    font-size: 23px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.publish {
+    background: #536dfe;
+    color: white;
+}
+
+.delete {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.empty {
+    background: white;
+    border-radius: 14px;
+    padding: 60px 20px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Tutora<span>.</span></div>
+    <a href="dashboard.html">Back to dashboard</a>
+</header>
+
+<main>
+
+    <div class="heading">
+        <div>
+            <h1>My tutorials</h1>
+            <p>Create and manage your tutorials.</p>
+        </div>
+
+        <button class="primary"
+            onclick="location.href='create-tutorial.html'">
+            + Create tutorial
+        </button>
+    </div>
+
+    <p id="message">Loading your tutorials...</p>
+
+    <div class="grid" id="tutorials"></div>
+
+</main>
+
+<script>
+
+const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser;
+
+async function loadTutorials() {
+
+    const { data: auth, error: authError } =
+        await client.auth.getUser();
+
+    if (authError || !auth.user) {
+        location.replace("auth.html");
+        return;
+    }
+
+    currentUser = auth.user;
+
+    const { data, error } = await client
+        .from("tutorials")
+        .select("*")
+        .eq("creator_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    const container = document.getElementById("tutorials");
+    const message = document.getElementById("message");
+
+    container.replaceChildren();
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    message.textContent = data.length + " tutorial(s)";
+
+    if (data.length === 0) {
+        container.innerHTML = `
+            <div class="empty">
+                <h2>No tutorials yet</h2>
+                <p>Create your first tutorial!</p>
+            </div>
+        `;
+        return;
+    }
+
+    data.forEach(tutorial => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <div class="thumbnail">🎬</div>
+
+            <div class="content">
+                <div class="category"></div>
+                <h2></h2>
+                <span class="status"></span>
+                <p class="description"></p>
+                <div class="price"></div>
+
+                <div class="actions">
+                    <button class="publish"></button>
+                    <button class="delete">Delete</button>
+                </div>
+            </div>
+        `;
+
+        card.querySelector(".category").textContent =
+            tutorial.category;
+
+        card.querySelector("h2").textContent =
+            tutorial.title;
+
+        card.querySelector(".description").textContent =
+            tutorial.description;
+
+        card.querySelector(".price").textContent =
+            "€" + Number(tutorial.price).toFixed(2);
+
+        const status = card.querySelector(".status");
+
+        status.textContent =
+            tutorial.published ? "Published" : "Draft";
+
+        if (tutorial.published) {
+            status.classList.add("published");
+        }
+
+        const publishButton = card.querySelector(".publish");
+
+        publishButton.textContent =
+            tutorial.published ? "Unpublish" : "Publish";
+
+        publishButton.onclick = () =>
+            togglePublish(tutorial.id, tutorial.published);
+
+        card.querySelector(".delete").onclick = () =>
+            deleteTutorial(tutorial.id);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+async function togglePublish(id, published) {
+
+    const { error } = await client
+        .from("tutorials")
+        .update({ published: !published })
+        .eq("id", id)
+        .eq("creator_id", currentUser.id);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    loadTutorials();
+
+}
+
+async function deleteTutorial(id) {
+
+    if (!confirm("Are you sure you want to delete this tutorial?")) {
+        return;
+    }
+
+    const { error } = await client
+        .from("tutorials")
+        .delete()
+        .eq("id", id)
+        .eq("creator_id", currentUser.id);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    loadTutorials();
+
+}
+
+loadTutorials();
+
+</script>
+
+</body>
+</html>
