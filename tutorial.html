@@ -569,9 +569,114 @@ async function setupReviewForm() {
     }
 
     if (existingReview) {
-        message.textContent = "You have already reviewed this tutorial.";
-        return;
-    }
+
+    form.hidden = false;
+
+    form.querySelector("h3").textContent = "Edit your review";
+
+    selectedRating = Number(existingReview.rating);
+
+    comment.value = existingReview.comment || "";
+
+    stars.forEach(star => {
+
+        const active =
+            Number(star.dataset.rating) <= selectedRating;
+
+        star.textContent = active ? "★" : "☆";
+
+        star.setAttribute("aria-pressed", String(active));
+
+        star.onclick = () => {
+
+            selectedRating = Number(star.dataset.rating);
+
+            stars.forEach(s => {
+
+                const active =
+                    Number(s.dataset.rating) <= selectedRating;
+
+                s.textContent = active ? "★" : "☆";
+
+                s.setAttribute("aria-pressed", String(active));
+
+            });
+
+        };
+
+    });
+
+    const deleteButton =
+        document.getElementById("deleteReview");
+
+    submit.textContent = "Save changes";
+    submit.disabled = false;
+    deleteButton.hidden = false;
+
+    submit.onclick = async () => {
+
+        submit.disabled = true;
+        deleteButton.disabled = true;
+
+        const { data: updated, error } = await client
+            .from("reviews")
+            .update({
+                rating: selectedRating,
+                comment: comment.value.trim()
+            })
+            .eq("id", existingReview.id)
+            .eq("user_id", user.id)
+            .select("id")
+            .single();
+
+        submit.disabled = false;
+        deleteButton.disabled = false;
+
+        if (error || !updated) {
+            message.textContent = "Unable to update review.";
+            message.style.color = "red";
+            return;
+        }
+
+        message.textContent = "Review updated successfully!";
+        message.style.color = "green";
+
+        await loadReviews();
+
+    };
+
+    deleteButton.onclick = async () => {
+
+        if (!confirm("Are you sure you want to delete your review?")) {
+            return;
+        }
+
+        submit.disabled = true;
+        deleteButton.disabled = true;
+
+        const { data: deleted, error } = await client
+            .from("reviews")
+            .delete()
+            .eq("id", existingReview.id)
+            .eq("user_id", user.id)
+            .select("id")
+            .single();
+
+        if (error || !deleted) {
+            message.textContent = "Unable to delete review.";
+            message.style.color = "red";
+            submit.disabled = false;
+            deleteButton.disabled = false;
+            return;
+        }
+
+        window.location.reload();
+
+    };
+
+    return;
+
+}
 
     form.hidden = false;
 
