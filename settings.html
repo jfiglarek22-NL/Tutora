@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutora - Settings</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #101a32;
+}
+
+header {
+    height: 75px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    color: #101a32;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #536dfe;
+}
+
+.back {
+    color: #536dfe;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 24px;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 21px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dbe1ea;
+    border-radius: 8px;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+input:disabled {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+button {
+    background: #536dfe;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4058df;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.logout {
+    background: #dc2626;
+}
+
+.logout:hover {
+    background: #b91c1c;
+}
+
+.message {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 30px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 0 18px;
+    }
+
+    .container {
+        margin-top: 25px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a class="logo" href="dashboard.html">
+        Tutora<span>.</span>
+    </a>
+
+    <a class="back" href="dashboard.html">
+        ← Back to dashboard
+    </a>
+</header>
+
+<main class="container">
+
+    <h1>Settings</h1>
+
+    <p class="subtitle">
+        Manage your account and personal preferences.
+    </p>
+
+    <div class="card">
+        <h2>Profile information</h2>
+
+        <form id="profileForm">
+
+            <label for="name">Full name</label>
+            <input id="name" type="text"
+                maxlength="100"
+                autocomplete="name"
+                placeholder="Your name" required>
+
+            <label for="email">Email address</label>
+            <input id="email" type="email" disabled>
+
+            <button id="saveProfile" type="submit" disabled>
+                Save changes
+            </button>
+
+        </form>
+
+        <p id="profileMessage" class="message" role="status"></p>
+    </div>
+
+    <div class="card">
+        <h2>Change password</h2>
+
+        <form id="passwordForm">
+
+            <label for="password">New password</label>
+            <input id="password" type="password"
+                minlength="8"
+                autocomplete="new-password"
+                placeholder="At least 8 characters" required>
+
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" type="password"
+                minlength="8"
+                autocomplete="new-password"
+                placeholder="Repeat your password" required>
+
+            <button id="savePassword" type="submit" disabled>
+                Update password
+            </button>
+
+        </form>
+
+        <p id="passwordMessage" class="message" role="status"></p>
+    </div>
+
+    <div class="card">
+        <h2>Account</h2>
+
+        <p class="subtitle">
+            Sign out of your Tutora account.
+        </p>
+
+        <button class="logout" id="logoutButton">
+            Log out
+        </button>
+
+        <p id="logoutMessage" class="message" role="status"></p>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Tutora. Learn. Create. Share.
+</footer>
+
+<script>
+
+const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const profileButton = document.getElementById("saveProfile");
+const passwordButton = document.getElementById("savePassword");
+
+function showMessage(id, text, success) {
+    const message = document.getElementById(id);
+    message.textContent = text;
+    message.style.color = success ? "green" : "red";
+}
+
+async function loadProfile() {
+
+    const { data, error } = await client.auth.getUser();
+
+    if (error || !data.user) {
+        window.location.replace("auth.html");
+        return;
+    }
+
+    document.getElementById("email").value =
+        data.user.email || "";
+
+    document.getElementById("name").value =
+        data.user.user_metadata?.full_name || "";
+
+    profileButton.disabled = false;
+    passwordButton.disabled = false;
+}
+
+document.getElementById("profileForm")
+.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+
+    if (!name) {
+        showMessage("profileMessage", "Enter your name.", false);
+        return;
+    }
+
+    profileButton.disabled = true;
+
+    try {
+
+        const { error } = await client.auth.updateUser({
+            data: {
+                full_name: name
+            }
+        });
+
+        if (error) throw error;
+
+        showMessage(
+            "profileMessage",
+            "Profile updated successfully!",
+            true
+        );
+
+    } catch (error) {
+
+        showMessage("profileMessage", error.message, false);
+
+    } finally {
+
+        profileButton.disabled = false;
+
+    }
+
+});
+
+document.getElementById("passwordForm")
+.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const password =
+        document.getElementById("password").value;
+
+    const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+
+        showMessage(
+            "passwordMessage",
+            "Passwords do not match.",
+            false
+        );
+
+        return;
+    }
+
+    passwordButton.disabled = true;
+
+    try {
+
+        const { error } = await client.auth.updateUser({
+            password: password
+        });
+
+        if (error) throw error;
+
+        showMessage(
+            "passwordMessage",
+            "Password updated successfully!",
+            true
+        );
+
+        event.target.reset();
+
+    } catch (error) {
+
+        showMessage("passwordMessage", error.message, false);
+
+    } finally {
+
+        passwordButton.disabled = false;
+
+    }
+
+});
+
+document.getElementById("logoutButton")
+.addEventListener("click", async () => {
+
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+        showMessage("logoutMessage", error.message, false);
+        return;
+    }
+
+    window.location.replace("auth.html");
+
+});
+
+loadProfile().catch(error => {
+    showMessage("profileMessage", error.message, false);
+});
+
+</script>
+
+</body>
+</html>
