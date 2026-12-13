@@ -203,7 +203,89 @@ footer {
             <h2>About this tutorial</h2>
             <p class="description" id="about"></p>
         </div>
+<div class="card about" id="reviewsSection">
 
+    <h2>Student reviews</h2>
+
+    <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+
+        <strong id="averageRating" style="font-size:32px;">
+            0.0
+        </strong>
+
+        <span id="averageStars"
+              style="color:#f5b301; font-size:26px;">
+            ☆☆☆☆☆
+        </span>
+
+        <span id="reviewCount" class="description">
+            0 reviews
+        </span>
+
+    </div>
+
+    <hr style="border:0; border-top:1px solid #e5e7eb; margin:25px 0;">
+
+    <div id="reviewForm" hidden>
+
+        <h3>Write a review</h3>
+
+        <div id="starRating"
+             style="display:flex; gap:8px; margin-bottom:15px;">
+
+            <button type="button" class="rating-star" data-rating="1" aria-label="1 star">☆</button>
+            <button type="button" class="rating-star" data-rating="2" aria-label="2 stars">☆</button>
+            <button type="button" class="rating-star" data-rating="3" aria-label="3 stars">☆</button>
+            <button type="button" class="rating-star" data-rating="4" aria-label="4 stars">☆</button>
+            <button type="button" class="rating-star" data-rating="5" aria-label="5 stars">☆</button>
+
+        </div>
+
+        <textarea id="reviewComment"
+                  maxlength="1000"
+                  rows="4"
+                  placeholder="Share your experience..."
+                  style="width:100%; padding:14px; border:1px solid #ddd; border-radius:8px; resize:vertical; box-sizing:border-box;"></textarea>
+
+        <button id="submitReview" style="margin-top:15px;" disabled>
+            Submit review
+        </button>
+
+        <button id="deleteReview" hidden
+                style="background:#dc2626; margin-top:10px;">
+            Delete review
+        </button>
+
+    </div>
+
+    <p id="reviewMessage" class="description" role="status"></p>
+
+    <div id="reviewsList" style="margin-top:25px;">
+        Loading reviews...
+    </div>
+
+</div>
+
+<style>
+.rating-star {
+    background: transparent !important;
+    color: #f5b301 !important;
+    font-size: 32px;
+    border: none;
+    padding: 4px;
+    width: auto !important;
+    cursor: pointer;
+}
+
+.rating-star:hover {
+    transform: scale(1.15);
+}
+
+#reviewForm[hidden],
+#deleteReview[hidden] {
+    display: none !important;
+}
+</style>
     </div>
 
 </main>
