@@ -321,7 +321,8 @@ async function loadProfile() {
     document.getElementById("name").value =
         user.user_metadata?.full_name || "";
 
-    passwordButton.disabled = false;
+    profileButton.disabled = false;
+passwordButton.disabled = false;
 
     const { data: profile, error: profileError } =
         await client
@@ -338,91 +339,125 @@ async function loadProfile() {
     document.getElementById("bio").value =
         profile?.bio || "";
 
-    profileButton.disabled = false;
+    document.getElementById("savePublicProfile").disabled = false;
 }
 
 document.getElementById("profileForm")
-.addEventListener("submit", async (event) => {
+  .addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
     const name =
-        document.getElementById("name").value.trim();
-
-    const username =
-        document.getElementById("username").value.trim().toLowerCase();
-
-    const bio =
-        document.getElementById("bio").value.trim();
+      document.getElementById("name").value.trim();
 
     if (!name) {
-        showMessage("profileMessage", "Enter your name.", false);
-        return;
-    }
-
-    if (!/^[a-z0-9_]{3,30}$/.test(username)) {
-        showMessage(
-            "profileMessage",
-            "Username must contain 3-30 letters, numbers or underscores.",
-            false
-        );
-        return;
+      showMessage("profileMessage", "Enter your name.", false);
+      return;
     }
 
     profileButton.disabled = true;
 
     try {
 
-        const { data, error: userError } =
-            await client.auth.getUser();
-
-        if (userError || !data.user) {
-            throw new Error("Please log in again.");
+      const { error } = await client.auth.updateUser({
+        data: {
+          full_name: name
         }
+      });
 
-        const { error: profileError } = await client
-            .from("profiles")
-            .upsert({
-                id: data.user.id,
-                username: username,
-                bio: bio
-            }, {
-                onConflict: "id"
-            });
+      if (error) throw error;
 
-        if (profileError) {
-            if (profileError.code === "23505") {
-                throw new Error("This username is already taken.");
-            }
-
-            throw profileError;
-        }
-
-        const { error } = await client.auth.updateUser({
-            data: {
-                full_name: name
-            }
-        });
-
-        if (error) throw error;
-
-        showMessage(
-            "profileMessage",
-            "Profile updated successfully!",
-            true
-        );
+      showMessage(
+        "profileMessage",
+        "Profile updated successfully!",
+        true
+      );
 
     } catch (error) {
 
-        showMessage("profileMessage", error.message, false);
+      showMessage("profileMessage", error.message, false);
 
     } finally {
 
-        profileButton.disabled = false;
+      profileButton.disabled = false;
 
     }
 
-});
+  });
+
+
+document.getElementById("publicProfileForm")
+  .addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const username =
+      document.getElementById("username").value.trim().toLowerCase();
+
+    const bio =
+      document.getElementById("bio").value.trim();
+
+    const publicButton =
+      document.getElementById("savePublicProfile");
+
+    if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+
+      showMessage(
+        "publicProfileMessage",
+        "Username must contain 3-30 letters, numbers or underscores.",
+        false
+      );
+
+      return;
+    }
+
+    publicButton.disabled = true;
+
+    try {
+
+      const { data, error: userError } =
+        await client.auth.getUser();
+
+      if (userError || !data.user) {
+        throw new Error("Please log in again.");
+      }
+
+      const { error: profileError } = await client
+        .from("profiles")
+        .upsert({
+          id: data.user.id,
+          username: username,
+          bio: bio
+        }, {
+          onConflict: "id"
+        });
+
+      if (profileError) {
+
+        if (profileError.code === "23505") {
+          throw new Error("This username is already taken.");
+        }
+
+        throw profileError;
+      }
+
+      showMessage(
+        "publicProfileMessage",
+        "Public profile saved successfully!",
+        true
+      );
+
+    } catch (error) {
+
+      showMessage("publicProfileMessage", error.message, false);
+
+    } finally {
+
+      publicButton.disabled = false;
+
+    }
+
+  });
 document.getElementById("passwordForm")
 .addEventListener("submit", async (event) => {
 
