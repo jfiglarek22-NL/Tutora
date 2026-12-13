@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tutora - Earnings</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * {
     box-sizing: border-box;
@@ -115,7 +117,6 @@ h2 {
     align-items: flex-end;
     justify-content: space-around;
     gap: 15px;
-    padding-top: 20px;
 }
 
 .bar-group {
@@ -178,6 +179,11 @@ footer {
     padding: 30px;
 }
 
+#error {
+    color: #dc2626;
+    margin-bottom: 20px;
+}
+
 @media (max-width: 800px) {
     .stats {
         grid-template-columns: repeat(2, 1fr);
@@ -233,161 +239,89 @@ footer {
     </p>
 
     <div class="notice">
-        Demo mode — all earnings and sales shown
-        are example data, not real transactions.
+        Test mode — these are simulated transactions.
+        No real money has been received.
     </div>
 
-    <div class="stats">
+    <p id="error" role="alert"></p>
+    <p id="loading">Loading earnings...</p>
 
-        <div class="card">
-            <div class="stat-icon">💰</div>
-            <div class="stat-label">Total earnings</div>
-            <div class="stat-value">€248.50</div>
-        </div>
+    <div id="earningsContent" hidden>
 
-        <div class="card">
-            <div class="stat-icon">🛒</div>
-            <div class="stat-label">Total sales</div>
-            <div class="stat-value">32</div>
-        </div>
+        <div class="stats">
 
-        <div class="card">
-            <div class="stat-icon">📈</div>
-            <div class="stat-label">This month</div>
-            <div class="stat-value">€84.50</div>
-        </div>
-
-        <div class="card">
-            <div class="stat-icon">📊</div>
-            <div class="stat-label">Average sale</div>
-            <div class="stat-value">€7.77</div>
-        </div>
-
-    </div>
-
-    <div class="card section">
-
-        <h2>Monthly earnings</h2>
-
-        <div class="chart">
-
-            <div class="bar-group">
-                <div class="amount">€15</div>
-                <div class="bar" style="height:18%"></div>
-                <div class="month">Jul</div>
+            <div class="card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-label">Total earnings</div>
+                <div class="stat-value" id="totalEarnings">€0.00</div>
             </div>
 
-            <div class="bar-group">
-                <div class="amount">€28</div>
-                <div class="bar" style="height:33%"></div>
-                <div class="month">Aug</div>
+            <div class="card">
+                <div class="stat-icon">🛒</div>
+                <div class="stat-label">Total sales</div>
+                <div class="stat-value" id="totalSales">0</div>
             </div>
 
-            <div class="bar-group">
-                <div class="amount">€21</div>
-                <div class="bar" style="height:25%"></div>
-                <div class="month">Sep</div>
+            <div class="card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-label">This month</div>
+                <div class="stat-value" id="monthlyEarnings">€0.00</div>
             </div>
 
-            <div class="bar-group">
-                <div class="amount">€45</div>
-                <div class="bar" style="height:53%"></div>
-                <div class="month">Oct</div>
-            </div>
-
-            <div class="bar-group">
-                <div class="amount">€55</div>
-                <div class="bar" style="height:65%"></div>
-                <div class="month">Nov</div>
-            </div>
-
-            <div class="bar-group">
-                <div class="amount">€84.50</div>
-                <div class="bar" style="height:80%"></div>
-                <div class="month">Dec</div>
+            <div class="card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-label">Average earnings per sale</div>
+                <div class="stat-value" id="averageSale">€0.00</div>
             </div>
 
         </div>
 
-    </div>
+        <div class="card section">
+            <h2>Monthly earnings</h2>
+            <div class="chart" id="monthlyChart"></div>
+        </div>
 
-    <div class="card section">
+        <div class="card section">
 
-        <h2>Recent sales</h2>
+            <h2>Recent sales</h2>
 
-        <div class="table-wrapper">
+            <div class="table-wrapper">
 
-            <table>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tutorial</th>
+                            <th>Date</th>
+                            <th>Earnings</th>
+                        </tr>
+                    </thead>
 
-                <thead>
-                    <tr>
-                        <th>Tutorial</th>
-                        <th>Date</th>
-                        <th>Amount</th>
-                    </tr>
-                </thead>
+                    <tbody id="recentSales"></tbody>
+                </table>
 
-                <tbody>
-                    <tr>
-                        <td>Video Editing Basics</td>
-                        <td>Dec 12, 2026</td>
-                        <td class="money">€9.99</td>
-                    </tr>
-
-                    <tr>
-                        <td>Learn HTML</td>
-                        <td>Dec 10, 2026</td>
-                        <td class="money">€4.99</td>
-                    </tr>
-
-                    <tr>
-                        <td>Photoshop Basics</td>
-                        <td>Dec 8, 2026</td>
-                        <td class="money">€7.99</td>
-                    </tr>
-                </tbody>
-
-            </table>
+            </div>
 
         </div>
 
-    </div>
+        <div class="card section">
 
-    <div class="card section">
+            <h2>Earnings per tutorial</h2>
 
-        <h2>Earnings per tutorial</h2>
+            <div class="table-wrapper">
 
-        <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tutorial</th>
+                            <th>Sales</th>
+                            <th>Earnings</th>
+                        </tr>
+                    </thead>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Tutorial</th>
-                        <th>Sales</th>
-                        <th>Earnings</th>
-                    </tr>
-                </thead>
+                    <tbody id="tutorialEarnings"></tbody>
+                </table>
 
-                <tbody>
-                    <tr>
-                        <td>Video Editing Basics</td>
-                        <td>15</td>
-                        <td class="money">€149.85</td>
-                    </tr>
-
-                    <tr>
-                        <td>Learn HTML</td>
-                        <td>12</td>
-                        <td class="money">€59.88</td>
-                    </tr>
-
-                    <tr>
-                        <td>Photoshop Basics</td>
-                        <td>5</td>
-                        <td class="money">€38.77</td>
-                    </tr>
-                </tbody>
-            </table>
+            </div>
 
         </div>
 
@@ -398,6 +332,296 @@ footer {
 <footer>
     © 2026 Tutora. Learn. Create. Share.
 </footer>
+
+<script>
+
+const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+function money(value) {
+    return new Intl.NumberFormat("en-IE", {
+        style: "currency",
+        currency: "EUR"
+    }).format(Number(value) || 0);
+}
+
+function addRow(tableId, values) {
+
+    const row = document.createElement("tr");
+
+    values.forEach((value, index) => {
+
+        const cell = document.createElement("td");
+        cell.textContent = value;
+
+        if (index === values.length - 1) {
+            cell.className = "money";
+        }
+
+        row.appendChild(cell);
+
+    });
+
+    document.getElementById(tableId).appendChild(row);
+}
+
+function emptyTable(tableId, message) {
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 3;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+
+    document.getElementById(tableId).appendChild(row);
+}
+
+async function fetchAll(buildQuery) {
+
+    const rows = [];
+    const pageSize = 500;
+
+    for (let offset = 0; ; offset += pageSize) {
+
+        const { data, error } = await buildQuery()
+            .range(offset, offset + pageSize - 1);
+
+        if (error) throw error;
+
+        rows.push(...data);
+
+        if (data.length < pageSize) break;
+    }
+
+    return rows;
+}
+
+async function loadEarnings() {
+
+    const { data: authData, error: authError } =
+        await client.auth.getUser();
+
+    if (authError || !authData.user) {
+        window.location.replace("auth.html");
+        return;
+    }
+
+    const user = authData.user;
+
+    const tutorials = await fetchAll(() =>
+        client
+            .from("tutorials")
+            .select("id, title")
+            .eq("creator_id", user.id)
+            .order("id")
+    );
+
+    const tutorialIds = tutorials.map(t => t.id);
+
+    const purchases = [];
+
+    for (let i = 0; i < tutorialIds.length; i += 100) {
+
+        const ids = tutorialIds.slice(i, i + 100);
+
+        const batch = await fetchAll(() =>
+            client
+                .from("purchases")
+                .select("id, tutorial_id, created_at, creator_earnings")
+                .in("tutorial_id", ids)
+                .eq("payment_status", "test")
+                .not("creator_earnings", "is", null)
+                .order("created_at", { ascending: false })
+                .order("id")
+        );
+
+        purchases.push(...batch);
+    }
+
+    purchases.sort((a, b) =>
+        new Date(b.created_at) - new Date(a.created_at)
+    );
+
+    const tutorialMap = {};
+
+    tutorials.forEach(tutorial => {
+        tutorialMap[tutorial.id] = tutorial.title;
+    });
+
+    const total = purchases.reduce(
+        (sum, purchase) =>
+            sum + Number(purchase.creator_earnings || 0),
+        0
+    );
+
+    const now = new Date();
+
+    const monthTotal = purchases
+        .filter(purchase => {
+
+            const date = new Date(purchase.created_at);
+
+            return date.getMonth() === now.getMonth()
+                && date.getFullYear() === now.getFullYear();
+
+        })
+        .reduce(
+            (sum, purchase) =>
+                sum + Number(purchase.creator_earnings || 0),
+            0
+        );
+
+    document.getElementById("totalEarnings").textContent =
+        money(total);
+
+    document.getElementById("totalSales").textContent =
+        purchases.length;
+
+    document.getElementById("monthlyEarnings").textContent =
+        money(monthTotal);
+
+    document.getElementById("averageSale").textContent =
+        money(purchases.length ? total / purchases.length : 0);
+
+    if (purchases.length === 0) {
+
+        emptyTable("recentSales", "No test sales yet.");
+
+    } else {
+
+        purchases.slice(0, 10).forEach(purchase => {
+
+            addRow("recentSales", [
+
+                tutorialMap[purchase.tutorial_id] || "Tutorial",
+
+                new Date(purchase.created_at)
+                    .toLocaleDateString("en-GB"),
+
+                money(purchase.creator_earnings)
+
+            ]);
+
+        });
+    }
+
+    if (tutorials.length === 0) {
+
+        emptyTable("tutorialEarnings", "No tutorials yet.");
+
+    } else {
+
+        tutorials.forEach(tutorial => {
+
+            const sales = purchases.filter(
+                purchase => purchase.tutorial_id === tutorial.id
+            );
+
+            const earnings = sales.reduce(
+                (sum, purchase) =>
+                    sum + Number(purchase.creator_earnings || 0),
+                0
+            );
+
+            addRow("tutorialEarnings", [
+                tutorial.title,
+                sales.length,
+                money(earnings)
+            ]);
+
+        });
+    }
+
+    const months = [];
+
+    for (let i = 5; i >= 0; i--) {
+
+        const date = new Date(
+            now.getFullYear(),
+            now.getMonth() - i,
+            1
+        );
+
+        const amount = purchases
+            .filter(purchase => {
+
+                const saleDate = new Date(purchase.created_at);
+
+                return saleDate.getMonth() === date.getMonth()
+                    && saleDate.getFullYear() === date.getFullYear();
+
+            })
+            .reduce(
+                (sum, purchase) =>
+                    sum + Number(purchase.creator_earnings || 0),
+                0
+            );
+
+        months.push({
+            label: date.toLocaleDateString("en-GB", {
+                month: "short"
+            }),
+            amount: amount
+        });
+
+    }
+
+    const maxAmount = Math.max(
+        ...months.map(month => month.amount),
+        1
+    );
+
+    const chart = document.getElementById("monthlyChart");
+
+    months.forEach(month => {
+
+        const group = document.createElement("div");
+        group.className = "bar-group";
+
+        const amount = document.createElement("div");
+        amount.className = "amount";
+        amount.textContent = money(month.amount);
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+
+        bar.style.height =
+            (month.amount / maxAmount * 75) + "%";
+
+        const label = document.createElement("div");
+        label.className = "month";
+        label.textContent = month.label;
+
+        group.appendChild(amount);
+        group.appendChild(bar);
+        group.appendChild(label);
+
+        chart.appendChild(group);
+
+    });
+
+    document.getElementById("loading").hidden = true;
+    document.getElementById("earningsContent").hidden = false;
+
+}
+
+loadEarnings().catch(error => {
+
+    document.getElementById("loading").hidden = true;
+
+    document.getElementById("error").textContent =
+        "Could not load earnings: " + error.message;
+
+});
+
+</script>
 
 </body>
 </html>
