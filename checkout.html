@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutora - Checkout</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #101a32;
+}
+
+header {
+    height: 75px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    color: #101a32;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #536dfe;
+}
+
+.secure {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+.product {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 25px 0;
+}
+
+.thumbnail {
+    width: 100px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #eef2ff;
+}
+
+.product-info {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.product-info h3 {
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+.product-info p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.price {
+    font-weight: bold;
+}
+
+.line {
+    border-top: 1px solid #e5e7eb;
+    margin: 20px 0;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0;
+}
+
+.total {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.payment-method {
+    border: 2px solid #536dfe;
+    background: #f5f7ff;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.notice {
+    background: #eef2ff;
+    color: #4058df;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    background: #536dfe;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4058df;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.back {
+    display: block;
+    text-align: center;
+    color: #536dfe;
+    text-decoration: none;
+    margin-top: 20px;
+}
+
+#message {
+    font-size: 14px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    padding: 30px;
+}
+
+@media (max-width: 500px) {
+
+    header {
+        padding: 0 15px;
+    }
+
+    .container {
+        margin-top: 25px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .thumbnail {
+        width: 75px;
+        height: 55px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <a class="logo" href="dashboard.html">
+        Tutora<span>.</span>
+    </a>
+
+    <span class="secure">
+        🔒 Test checkout
+    </span>
+
+</header>
+
+<main class="container">
+
+    <h1>Checkout</h1>
+
+    <p class="subtitle">
+        Complete your purchase and start learning.
+    </p>
+
+    <div class="notice">
+        Test mode — no real money will be charged.
+    </div>
+
+    <p id="loading">Loading checkout...</p>
+
+    <div id="checkoutContent" hidden>
+
+        <div class="card">
+
+            <h2>Order summary</h2>
+
+            <div class="product">
+
+                <img id="thumbnail"
+                     class="thumbnail"
+                     alt="Tutorial thumbnail"
+                     hidden>
+
+                <div class="product-info">
+
+                    <h3 id="tutorialTitle"></h3>
+
+                    <p>Full tutorial access</p>
+
+                </div>
+
+                <span class="price"
+                      id="tutorialPrice"></span>
+
+            </div>
+
+            <div class="line"></div>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="subtotal"></span>
+            </div>
+
+            <div class="line"></div>
+
+            <div class="summary-row total">
+                <span>Total</span>
+                <span id="totalPrice"></span>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Payment method</h2>
+
+            <div class="payment-method">
+
+                <strong>💳 Test payment</strong>
+
+                <p>
+                    Simulated checkout.
+                    No payment details required.
+                </p>
+
+            </div>
+
+        </div>
+
+        <button id="purchaseButton" disabled>
+            Complete test purchase
+        </button>
+
+        <a id="backLink" class="back">
+            ← Back to tutorial
+        </a>
+
+    </div>
+
+    <p id="message" role="status"></p>
+
+</main>
+
+<footer>
+    © 2026 Tutora. Learn. Create. Share.
+</footer>
+
+<script>
+
+const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co
+";
+const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const params = new URLSearchParams(
+    window.location.search
+);
+
+const tutorialId = params.get("id");
+
+const purchaseButton =
+    document.getElementById("purchaseButton");
+
+function money(value) {
+
+    return new Intl.NumberFormat("en-IE", {
+        style: "currency",
+        currency: "EUR"
+    }).format(Number(value));
+
+}
+
+function showMessage(text, success = false) {
+
+    const message = document.getElementById("message");
+
+    message.textContent = text;
+    message.style.color = success ? "green" : "red";
+
+}
+
+async function loadCheckout() {
+
+    const { data: authData, error: authError } =
+        await client.auth.getUser();
+
+    if (authError || !authData.user) {
+
+        window.location.replace("auth.html");
+        return;
+
+    }
+
+    if (!tutorialId) {
+
+        throw new Error("No tutorial selected.");
+
+    }
+
+    const { data: tutorial, error } = await client
+        .from("tutorials")
+        .select("id, title, price, thumbnail_url, creator_id")
+        .eq("id", tutorialId)
+        .eq("published", true)
+        .single();
+
+    if (error || !tutorial) {
+
+        throw new Error("Tutorial not found.");
+
+    }
+
+    const tutorialUrl =
+        "tutorial.html?id=" + encodeURIComponent(tutorialId);
+
+    document.getElementById("backLink").href =
+        tutorialUrl;
+
+    if (
+        tutorial.creator_id === authData.user.id ||
+        Number(tutorial.price) === 0
+    ) {
+
+        window.location.replace(tutorialUrl);
+        return;
+
+    }
+
+    if (
+        tutorial.price === null ||
+        !Number.isFinite(Number(tutorial.price)) ||
+        Number(tutorial.price) < 0
+    ) {
+
+        throw new Error("Invalid tutorial price.");
+
+    }
+
+    const { data: purchases, error: purchaseError } =
+        await client
+            .from("purchases")
+            .select("id")
+            .eq("tutorial_id", tutorialId)
+            .eq("user_id", authData.user.id)
+            .limit(1);
+
+    if (purchaseError) throw purchaseError;
+
+    if (purchases.length > 0) {
+
+        window.location.replace(tutorialUrl);
+        return;
+
+    }
+
+    document.getElementById("tutorialTitle")
+        .textContent = tutorial.title;
+
+    document.getElementById("tutorialPrice")
+        .textContent = money(tutorial.price);
+
+    document.getElementById("subtotal")
+        .textContent = money(tutorial.price);
+
+    document.getElementById("totalPrice")
+        .textContent = money(tutorial.price);
+
+    if (tutorial.thumbnail_url) {
+
+        const thumbnail =
+            document.getElementById("thumbnail");
+
+        thumbnail.src = tutorial.thumbnail_url;
+        thumbnail.hidden = false;
+
+    }
+
+    purchaseButton.textContent =
+        "Complete test purchase — " + money(tutorial.price);
+
+    document.getElementById("loading").hidden = true;
+
+    document.getElementById("checkoutContent").hidden = false;
+
+    showMessage(
+        "Test purchase processing will be connected next.",
+        true
+    );
+
+}
+
+loadCheckout().catch(error => {
+
+    document.getElementById("loading").hidden = true;
+
+    showMessage(error.message);
+
+});
+
+</script>
+
+</body>
+</html>
