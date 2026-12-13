@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutora - Earnings</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #101a32;
+}
+
+header {
+    height: 75px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    color: #101a32;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #536dfe;
+}
+
+.back {
+    color: #536dfe;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.notice {
+    background: #eef2ff;
+    color: #4058df;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.stat-label {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.stat-icon {
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.section {
+    margin-bottom: 25px;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 21px;
+}
+
+.chart {
+    height: 220px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 15px;
+    padding-top: 20px;
+}
+
+.bar-group {
+    flex: 1;
+    max-width: 70px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.bar {
+    width: 75%;
+    background: #536dfe;
+    border-radius: 7px 7px 0 0;
+}
+
+.month {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.amount {
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 450px;
+}
+
+th, td {
+    text-align: left;
+    padding: 16px 10px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 14px;
+}
+
+th {
+    color: #64748b;
+}
+
+.money {
+    color: #16a34a;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    padding: 30px;
+}
+
+@media (max-width: 800px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    header {
+        padding: 0 15px;
+    }
+
+    .container {
+        margin-top: 25px;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .stat-value {
+        font-size: 24px;
+    }
+
+    .chart {
+        gap: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a class="logo" href="dashboard.html">
+        Tutora<span>.</span>
+    </a>
+
+    <a class="back" href="dashboard.html">
+        ← Back to dashboard
+    </a>
+</header>
+
+<main class="container">
+
+    <h1>Earnings</h1>
+
+    <p class="subtitle">
+        Track your sales and creator earnings.
+    </p>
+
+    <div class="notice">
+        Demo mode — all earnings and sales shown
+        are example data, not real transactions.
+    </div>
+
+    <div class="stats">
+
+        <div class="card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-label">Total earnings</div>
+            <div class="stat-value">€248.50</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-icon">🛒</div>
+            <div class="stat-label">Total sales</div>
+            <div class="stat-value">32</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-label">This month</div>
+            <div class="stat-value">€84.50</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-label">Average sale</div>
+            <div class="stat-value">€7.77</div>
+        </div>
+
+    </div>
+
+    <div class="card section">
+
+        <h2>Monthly earnings</h2>
+
+        <div class="chart">
+
+            <div class="bar-group">
+                <div class="amount">€15</div>
+                <div class="bar" style="height:18%"></div>
+                <div class="month">Jul</div>
+            </div>
+
+            <div class="bar-group">
+                <div class="amount">€28</div>
+                <div class="bar" style="height:33%"></div>
+                <div class="month">Aug</div>
+            </div>
+
+            <div class="bar-group">
+                <div class="amount">€21</div>
+                <div class="bar" style="height:25%"></div>
+                <div class="month">Sep</div>
+            </div>
+
+            <div class="bar-group">
+                <div class="amount">€45</div>
+                <div class="bar" style="height:53%"></div>
+                <div class="month">Oct</div>
+            </div>
+
+            <div class="bar-group">
+                <div class="amount">€55</div>
+                <div class="bar" style="height:65%"></div>
+                <div class="month">Nov</div>
+            </div>
+
+            <div class="bar-group">
+                <div class="amount">€84.50</div>
+                <div class="bar" style="height:80%"></div>
+                <div class="month">Dec</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card section">
+
+        <h2>Recent sales</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Tutorial</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Video Editing Basics</td>
+                        <td>Dec 12, 2026</td>
+                        <td class="money">€9.99</td>
+                    </tr>
+
+                    <tr>
+                        <td>Learn HTML</td>
+                        <td>Dec 10, 2026</td>
+                        <td class="money">€4.99</td>
+                    </tr>
+
+                    <tr>
+                        <td>Photoshop Basics</td>
+                        <td>Dec 8, 2026</td>
+                        <td class="money">€7.99</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="card section">
+
+        <h2>Earnings per tutorial</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tutorial</th>
+                        <th>Sales</th>
+                        <th>Earnings</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Video Editing Basics</td>
+                        <td>15</td>
+                        <td class="money">€149.85</td>
+                    </tr>
+
+                    <tr>
+                        <td>Learn HTML</td>
+                        <td>12</td>
+                        <td class="money">€59.88</td>
+                    </tr>
+
+                    <tr>
+                        <td>Photoshop Basics</td>
+                        <td>5</td>
+                        <td class="money">€38.77</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Tutora. Learn. Create. Share.
+</footer>
+
+</body>
+</html>
