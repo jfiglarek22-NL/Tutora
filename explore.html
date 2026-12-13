@@ -275,16 +275,83 @@ const client = window.supabase.createClient(
 let allTutorials = [];
 let selectedCategory = "All";
 let loaded = false;
-
+let currentUser = null;
+let wishlistIds = new Set();
 const icons = {
     Technology: "💻",
     Design: "🎨",
     Business: "📈",
     Creative: "🎬"
 };
+async function loadWishlist() {
+    wishlistIds.clear();
 
+    const { data: { user }, error: authError } =
+        await client.auth.getUser();
+
+    currentUser = authError ? null : user;
+
+    if (!currentUser) return;
+
+    const { data, error } = await client
+        .from("wishlist")
+        .select("tutorial_id")
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    wishlistIds = new Set(
+        (data || []).map(item => item.tutorial_id)
+    );
+}
+async function toggleWishlist(tutorialId) {
+
+    if (!currentUser) {
+        alert("Log in to save tutorials to your wishlist.");
+        return;
+    }
+
+    if (wishlistIds.has(tutorialId)) {
+
+        const { error } = await client
+            .from("wishlist")
+            .delete()
+            .eq("user_id", currentUser.id)
+            .eq("tutorial_id", tutorialId);
+
+        if (error) {
+            console.error(error);
+            alert("Unable to remove favorite.");
+            return;
+        }
+
+        wishlistIds.delete(tutorialId);
+
+    } else {
+
+        const { error } = await client
+            .from("wishlist")
+            .insert({
+                user_id: currentUser.id,
+                tutorial_id: tutorialId
+            });
+
+        if (error) {
+            console.error(error);
+            alert("Unable to save favorite.");
+            return;
+        }
+
+        wishlistIds.add(tutorialId);
+    }
+
+    renderTutorials();
+}
 async function loadTutorials() {
-
+await loadWishlist();
     const { data, error } = await client
         .from("tutorials")
         .select("id, title, description, category, price, thumbnail_url, reviews(rating)")
@@ -447,7 +514,54 @@ ratingText.textContent = reviewCount > 0
     : "No reviews yet";
 
 rating.append(stars, ratingText);
+const heart = document.createElement("button");
 
+heart.type = "button";
+
+heart.textContent =
+    wishlistIds.has(tutorial.id) ? "♥" : "♡";
+
+heart.style.cssText = `
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: white;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+`;
+
+heart.style.color =
+    wishlistIds.has(tutorial.id) ? "#ef4444" : "#64748b";
+
+heart.setAttribute("aria-label", "Toggle favorite");
+
+heart.setAttribute(
+    "aria-pressed",
+    String(wishlistIds.has(tutorial.id))
+);
+
+heart.onclick = async (event) => {
+    event.stopPropagation();
+
+    heart.disabled = true;
+
+    try {
+        await toggleWishlist(tutorial.id);
+    } finally {
+        heart.disabled = false;
+    }
+};
+
+thumbnail.style.position = "relative";
+thumbnail.appendChild(heart);
 content.append(category, title, rating, description, price);
 
        card.append(thumbnail, content);
