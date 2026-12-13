@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Explore | Tutora</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #111a30;
+}
+
+header {
+    background: white;
+    padding: 20px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 900;
+    text-decoration: none;
+    color: #111a30;
+}
+
+.logo span {
+    color: #536dfe;
+}
+
+nav a {
+    color: #475569;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 14px;
+}
+
+.hero {
+    background: #111a30;
+    color: white;
+    text-align: center;
+    padding: 65px 20px;
+}
+
+.hero h1 {
+    font-size: 38px;
+    margin: 0 0 15px;
+}
+
+.hero p {
+    color: #cbd5e1;
+}
+
+.search {
+    max-width: 600px;
+    margin: 30px auto 0;
+}
+
+.search input {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 35px;
+}
+
+.filter {
+    background: white;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 20px;
+    cursor: pointer;
+}
+
+.filter.active {
+    background: #536dfe;
+    color: white;
+    border-color: #536dfe;
+}
+
+#tutorials {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.thumbnail {
+    height: 170px;
+    background: #111a30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+}
+
+.content {
+    padding: 20px;
+}
+
+.category {
+    color: #536dfe;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.card h3 {
+    margin: 12px 0;
+}
+
+.description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.price {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+#status {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+footer {
+    text-align: center;
+    padding: 40px;
+    color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a class="logo" href="index.html">
+        Tutora<span>.</span>
+    </a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Discover your next skill.</h1>
+
+    <p>Explore tutorials and learn something new.</p>
+
+    <div class="search">
+        <input
+            id="searchInput"
+            type="text"
+            placeholder="What do you want to learn?"
+        >
+    </div>
+</section>
+
+<main>
+
+    <div class="filters">
+        <button class="filter active" data-category="All">
+            All tutorials
+        </button>
+
+        <button class="filter" data-category="Technology">
+            💻 Technology
+        </button>
+
+        <button class="filter" data-category="Design">
+            🎨 Design
+        </button>
+
+        <button class="filter" data-category="Business">
+            📈 Business
+        </button>
+
+        <button class="filter" data-category="Creative">
+            🎬 Creative
+        </button>
+    </div>
+
+    <h2>Explore tutorials</h2>
+
+    <p id="status">Loading tutorials...</p>
+
+    <div id="tutorials"></div>
+
+</main>
+
+<footer>
+    © 2026 Tutora. Learn. Create. Share.
+</footer>
+
+<script>
+
+const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let allTutorials = [];
+let selectedCategory = "All";
+let loaded = false;
+
+const icons = {
+    Technology: "💻",
+    Design: "🎨",
+    Business: "📈",
+    Creative: "🎬"
+};
+
+async function loadTutorials() {
+
+    const { data, error } = await client
+        .from("tutorials")
+        .select("id, title, description, category, price")
+        .eq("published", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        document.getElementById("status").textContent =
+            "Unable to load tutorials.";
+
+        console.error(error);
+        return;
+    }
+
+    allTutorials = data || [];
+    loaded = true;
+
+    renderTutorials();
+}
+
+function renderTutorials() {
+
+    if (!loaded) return;
+
+    const search = document
+        .getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    const filtered = allTutorials.filter(tutorial => {
+
+        const matchesCategory =
+            selectedCategory === "All" ||
+            tutorial.category === selectedCategory;
+
+        const matchesSearch =
+            (tutorial.title || "").toLowerCase().includes(search) ||
+            (tutorial.description || "").toLowerCase().includes(search);
+
+        return matchesCategory && matchesSearch;
+    });
+
+    const container = document.getElementById("tutorials");
+
+    container.replaceChildren();
+
+    document.getElementById("status").textContent =
+        filtered.length === 0
+            ? "No tutorials found."
+            : filtered.length + " tutorial(s) found";
+
+    filtered.forEach(tutorial => {
+
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const thumbnail = document.createElement("div");
+        thumbnail.className = "thumbnail";
+        thumbnail.textContent = icons[tutorial.category] || "📚";
+
+        const content = document.createElement("div");
+        content.className = "content";
+
+        const category = document.createElement("div");
+        category.className = "category";
+        category.textContent = tutorial.category;
+
+        const title = document.createElement("h3");
+        title.textContent = tutorial.title;
+
+        const description = document.createElement("p");
+        description.className = "description";
+        description.textContent = tutorial.description;
+
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent =
+            Number(tutorial.price) === 0
+                ? "Free"
+                : "€" + Number(tutorial.price).toFixed(2);
+
+        content.append(category, title, description, price);
+
+        card.append(thumbnail, content);
+
+        container.appendChild(card);
+    });
+}
+
+document.querySelectorAll(".filter").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".filter").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        selectedCategory = button.dataset.category;
+
+        renderTutorials();
+    });
+});
+
+document.getElementById("searchInput")
+    .addEventListener("input", renderTutorials);
+
+loadTutorials();
+
+</script>
+
+</body>
+</html>
