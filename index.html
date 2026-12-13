@@ -390,22 +390,16 @@ footer {
 
 <script>
 function searchTutorials() {
-  const query = document.getElementById('searchInput')
-    .value.toLowerCase();
+    const query = document.getElementById("searchInput")
+        .value.trim();
 
-  document.querySelectorAll('.tutorial').forEach(card => {
-    card.style.display = card.innerText.toLowerCase()
-      .includes(query) ? '' : 'none';
-  });
-
-  document.getElementById('tutorials').scrollIntoView({
-    behavior: 'smooth'
-  });
+    window.location.href =
+        "explore.html?search=" + encodeURIComponent(query);
 }
 
 function filterCategory(category) {
-  document.getElementById('searchInput').value = category;
-  searchTutorials();
+    window.location.href =
+        "explore.html?category=" + encodeURIComponent(category);
 }
 
 function showAll(event) {
