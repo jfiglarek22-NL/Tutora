@@ -170,11 +170,21 @@ footer {
 
         <div class="layout">
 
-            <div class="preview">
-                <div class="play">▶</div>
-                <p>Preview coming soon</p>
-            </div>
+            <div class="preview" id="videoContainer">
 
+    <video id="videoPlayer"
+        controls
+        playsinline
+        preload="metadata"
+        style="width:100%; border-radius:12px; display:none;">
+    </video>
+
+    <div id="videoPlaceholder">
+        <div class="play">▶</div>
+        <p id="videoMessage">Loading video...</p>
+    </div>
+
+</div>
             <div class="card">
                 <div class="price" id="price"></div>
 
@@ -265,7 +275,55 @@ async function loadTutorial() {
 
     document.getElementById("loading").hidden = true;
     document.getElementById("tutorial").hidden = false;
+const player = document.getElementById("videoPlayer");
+const placeholder = document.getElementById("videoPlaceholder");
+const videoMessage = document.getElementById("videoMessage");
+const buyButton = document.getElementById("buyButton");
 
+const { data: auth } = await client.auth.getUser();
+
+const user = auth?.user;
+const isOwner = user && user.id === data.creator_id;
+const isFree = Number(data.price) === 0;
+
+if (!data.video_path) {
+
+    videoMessage.textContent = "No video available yet.";
+
+} else if (!user) {
+
+    videoMessage.textContent = "Log in to watch this tutorial.";
+
+} else if (isOwner || isFree) {
+
+    const { data: signedData, error: videoError } =
+        await client.storage
+            .from("videos")
+            .createSignedUrl(data.video_path, 3600);
+
+    if (videoError || !signedData) {
+
+        videoMessage.textContent = "Unable to load video.";
+
+    } else {
+
+        player.src = signedData.signedUrl;
+        player.style.display = "block";
+        placeholder.style.display = "none";
+
+        buyButton.textContent = "Watch tutorial";
+        buyButton.disabled = false;
+
+        buyButton.onclick = () => {
+            player.play().catch(console.error);
+        };
+    }
+
+} else {
+
+    videoMessage.textContent = "🔒 Purchase this tutorial to watch.";
+
+}
 }
 
 loadTutorial();
