@@ -256,7 +256,7 @@ async function loadTutorials() {
 
     const { data, error } = await client
         .from("tutorials")
-        .select("id, title, description, category, price, thumbnail_url")
+        .select("id, title, description, category, price, thumbnail_url, reviews(rating)")
         .eq("published", true)
         .order("created_at", { ascending: false });
 
@@ -346,7 +346,39 @@ if (tutorial.thumbnail_url) {
                 ? "Free"
                 : "€" + Number(tutorial.price).toFixed(2);
 
-        content.append(category, title, description, price);
+        const reviews = tutorial.reviews || [];
+
+const reviewCount = reviews.length;
+
+const averageRating = reviewCount > 0
+    ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviewCount
+    : 0;
+
+const rating = document.createElement("div");
+
+rating.style.cssText =
+    "display:flex;align-items:center;gap:6px;margin:8px 0;font-size:14px;";
+
+const stars = document.createElement("span");
+
+stars.style.color = "#f5b301";
+stars.style.fontSize = "18px";
+
+stars.textContent =
+    "★".repeat(Math.round(averageRating)) +
+    "☆".repeat(5 - Math.round(averageRating));
+
+const ratingText = document.createElement("span");
+
+ratingText.style.color = "#64748b";
+
+ratingText.textContent = reviewCount > 0
+    ? averageRating.toFixed(1) + " (" + reviewCount + ")"
+    : "No reviews yet";
+
+rating.append(stars, ratingText);
+
+content.append(category, title, rating, description, price);
 
        card.append(thumbnail, content);
 
