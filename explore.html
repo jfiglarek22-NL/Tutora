@@ -361,6 +361,23 @@ document.querySelectorAll(".filter").forEach(button => {
 document.getElementById("searchInput")
     .addEventListener("input", renderTutorials);
 
+const urlParams = new URLSearchParams(window.location.search);
+
+const categoryFromURL = urlParams.get("category");
+const searchFromURL = urlParams.get("search");
+
+if (searchFromURL !== null) {
+    document.getElementById("searchInput").value = searchFromURL;
+}
+
+if (categoryFromURL) {
+    document.querySelectorAll(".filter").forEach(button => {
+        if (button.dataset.category === categoryFromURL) {
+            button.click();
+        }
+    });
+}
+
 loadTutorials();
 
 </script>
