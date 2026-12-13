@@ -256,7 +256,7 @@ async function loadTutorials() {
 
     const { data, error } = await client
         .from("tutorials")
-        .select("id, title, description, category, price")
+        .select("id, title, description, category, price, thumbnail_url")
         .eq("published", true)
         .order("created_at", { ascending: false });
 
