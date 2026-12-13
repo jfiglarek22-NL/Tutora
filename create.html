@@ -166,7 +166,21 @@ button:disabled {
     <input id="price" type="number"
       min="0" max="99999999.99"
       step="0.01" value="0" required>
+<label for="thumbnail">Tutorial thumbnail</label>
+<input id="thumbnail" type="file"
+  accept="image/jpeg,image/png,image/webp">
 
+<img id="thumbnailPreview" hidden
+  style="width:100%; border-radius:12px; margin-bottom:20px;">
+
+<label for="video">Tutorial video (MP4)</label>
+<input id="video" type="file" accept="video/mp4">
+
+<progress id="uploadProgress" max="100" value="0"
+  style="width:100%; margin-bottom:20px;" hidden>
+</progress>
+
+<p id="uploadStatus" role="status"></p>
     <button id="submitButton" type="submit" disabled>
       Save tutorial
     </button>
@@ -210,12 +224,40 @@ async function checkUser() {
   }
 }
 
+const thumbnailInput = document.getElementById("thumbnail");
+const videoInput = document.getElementById("video");
+const preview = document.getElementById("thumbnailPreview");
+const progress = document.getElementById("uploadProgress");
+const status = document.getElementById("uploadStatus");
+
+let previewUrl = null;
+
+thumbnailInput.addEventListener("change", () => {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+  const file = thumbnailInput.files[0];
+
+  if (file) {
+    previewUrl = URL.createObjectURL(file);
+    preview.src = previewUrl;
+    preview.hidden = false;
+  } else {
+    preview.hidden = true;
+    preview.removeAttribute("src");
+    previewUrl = null;
+  }
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   button.disabled = true;
-  button.textContent = "Saving...";
+  button.textContent = "Uploading...";
   message.textContent = "";
+  progress.hidden = false;
+  progress.value = 0;
+
+  const uploadedFiles = [];
 
   try {
     const { data, error: authError } =
@@ -226,27 +268,127 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
+    const userId = data.user.id;
+    const thumbnail = thumbnailInput.files[0];
+    const video = videoInput.files[0];
+
+    let thumbnailUrl = null;
+    let videoPath = null;
+
+    if (thumbnail && thumbnail.size > 5 * 1024 * 1024) {
+      throw new Error("Thumbnail must be smaller than 5 MB.");
+    }
+
+    if (video && video.size > 50 * 1024 * 1024) {
+      throw new Error("Video must be smaller than 50 MB.");
+    }
+
+    if (thumbnail && !["image/jpeg", "image/png", "image/webp"].includes(thumbnail.type)) {
+      throw new Error("Choose a JPEG, PNG or WEBP image.");
+    }
+
+    if (video && video.type !== "video/mp4") {
+      throw new Error("Choose an MP4 video.");
+    }
+
+    if (thumbnail) {
+      status.textContent = "Uploading thumbnail...";
+
+      const extension = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+      }[thumbnail.type];
+
+      const path = `${userId}/${crypto.randomUUID()}.${extension}`;
+
+      const { error } = await client.storage
+        .from("thumbnails")
+        .upload(path, thumbnail);
+
+      if (error) throw error;
+
+      uploadedFiles.push({ bucket: "thumbnails", path });
+
+      const { data: urlData } = client.storage
+        .from("thumbnails")
+        .getPublicUrl(path);
+
+      thumbnailUrl = urlData.publicUrl;
+    }
+
+    progress.value = 30;
+
+    if (video) {
+      status.textContent = "Uploading video...";
+
+      videoPath = `${userId}/${crypto.randomUUID()}.mp4`;
+
+      const { error } = await client.storage
+        .from("videos")
+        .upload(videoPath, video);
+
+      if (error) throw error;
+
+      uploadedFiles.push({
+        bucket: "videos",
+        path: videoPath
+      });
+    }
+
+    progress.value = 80;
+    status.textContent = "Saving tutorial...";
+
     const { error } = await client
       .from("tutorials")
       .insert({
-        creator_id: data.user.id,
+        creator_id: userId,
         title: document.getElementById("title").value.trim(),
         description: document.getElementById("description").value.trim(),
         category: document.getElementById("category").value,
         price: Number(document.getElementById("price").value),
+        thumbnail_url: thumbnailUrl,
+        video_path: videoPath,
         published: false
       });
 
     if (error) throw error;
 
+    uploadedFiles.length = 0;
+
+    progress.value = 100;
+    status.textContent = "Upload complete!";
+
     message.style.color = "green";
     message.textContent = "Tutorial saved successfully!";
 
     form.reset();
+    preview.hidden = true;
+    preview.removeAttribute("src");
+
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
 
   } catch (error) {
+    for (const file of uploadedFiles) {
+      try {
+        await client.storage
+          .from(file.bucket)
+          .remove([file.path]);
+      } catch (cleanupError) {
+        console.error(cleanupError);
+      }
+    }
+
     message.style.color = "red";
-    message.textContent = error.message || "Unable to save tutorial.";
+    message.textContent =
+      error.message || "Unable to save tutorial.";
+
+    status.textContent = "Upload failed.";
+    progress.hidden = true;
+
   } finally {
     button.disabled = false;
     button.textContent = "Save tutorial";
