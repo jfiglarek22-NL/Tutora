@@ -257,7 +257,18 @@ async function loadTutorials() {
                 </div>
             </div>
         `;
+const thumbnail = card.querySelector(".thumbnail");
 
+if (tutorial.thumbnail_url) {
+    const img = document.createElement("img");
+    img.src = tutorial.thumbnail_url;
+    img.alt = tutorial.title;
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.objectFit = "cover";
+    thumbnail.style.overflow = "hidden";
+    thumbnail.replaceChildren(img);
+}
         card.querySelector(".category").textContent =
             tutorial.category;
 
