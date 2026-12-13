@@ -335,7 +335,32 @@ async function loadTutorial() {
 
     document.getElementById("title").textContent =
         data.title;
+const { data: creatorProfile, error: creatorError } =
+    await client
+        .from("profiles")
+        .select("username")
+        .eq("id", data.creator_id)
+        .maybeSingle();
 
+if (!creatorError && creatorProfile?.username) {
+
+    const creatorLink = document.createElement("a");
+
+    creatorLink.href =
+        "creator.html?id=" + encodeURIComponent(data.creator_id);
+
+    creatorLink.textContent =
+        "@" + creatorProfile.username;
+
+    creatorLink.style.display = "inline-block";
+    creatorLink.style.color = "#5358ed";
+    creatorLink.style.fontWeight = "600";
+    creatorLink.style.textDecoration = "none";
+    creatorLink.style.margin = "8px 0 16px";
+
+    document.getElementById("title").after(creatorLink);
+
+}
     document.getElementById("category").textContent =
         data.category;
 
