@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutora - Payment confirmation</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #101a32;
+}
+header {
+    background: white;
+    padding: 22px 30px;
+    border-bottom: 1px solid #e5e7eb;
+}
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    color: #101a32;
+    text-decoration: none;
+}
+.logo span { color: #536dfe; }
+main {
+    max-width: 550px;
+    margin: 60px auto;
+    padding: 0 20px;
+}
+.card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 35px;
+    text-align: center;
+}
+#statusIcon {
+    font-size: 55px;
+    margin-bottom: 20px;
+}
+h1 { font-size: 28px; }
+p {
+    color: #64748b;
+    line-height: 1.6;
+}
+.button {
+    display: block;
+    padding: 16px;
+    background: #536dfe;
+    color: white;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-top: 25px;
+}
+.button:hover { background: #4058df; }
+.secondary {
+    display: block;
+    color: #536dfe;
+    text-decoration: none;
+    margin-top: 20px;
+}
+.notice {
+    background: #eef2ff;
+    color: #4058df;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 25px;
+}
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    padding: 30px;
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+    <a class="logo" href="dashboard.html">
+        Tutora<span>.</span>
+    </a>
+</header>
+
+<main>
+    <div class="card">
+        <div id="statusIcon">⏳</div>
+
+        <h1 id="statusTitle">
+            Confirming payment...
+        </h1>
+
+        <p id="statusMessage" role="status">
+            Please wait while we verify your test purchase.
+        </p>
+
+        <a id="startLearning" class="button" hidden>
+            Start learning
+        </a>
+
+        <a href="my-learning.html" class="secondary">
+            Go to My Learning
+        </a>
+
+        <div class="notice">
+            Sandbox — No real money charged.
+        </div>
+    </div>
+</main>
+
+<footer>
+    © 2026 Tutora. Learn. Create. Share.
+</footer>
+
+<script>
+
+const client = window.supabase.createClient(
+    "https://ihflfqqoztvesllqfhwr.supabase.co",
+    "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb"
+);
+
+const params = new URLSearchParams(
+    window.location.search
+);
+
+const sessionId = params.get("session_id");
+
+function setStatus(icon, title, message) {
+    document.getElementById("statusIcon")
+        .textContent = icon;
+
+    document.getElementById("statusTitle")
+        .textContent = title;
+
+    document.getElementById("statusMessage")
+        .textContent = message;
+}
+
+async function verifyPurchase() {
+
+    const { data: authData, error: authError } =
+        await client.auth.getUser();
+
+    if (authError || !authData.user) {
+        setStatus(
+            "🔒",
+            "Please sign in",
+            "Sign in to your account to view your purchase."
+        );
+        return;
+    }
+
+    if (!sessionId || !sessionId.startsWith("cs_test_")) {
+        throw new Error("Invalid test checkout session.");
+    }
+
+    for (let attempt = 0; attempt < 15; attempt++) {
+
+        const { data: purchase, error } = await client
+            .from("purchases")
+            .select("tutorial_id, payment_status")
+            .eq("user_id", authData.user.id)
+            .eq("stripe_session_id", sessionId)
+            .eq("payment_status", "test")
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (purchase) {
+
+            setStatus(
+                "✅",
+                "Payment successful!",
+                "Your test purchase is confirmed. Your tutorial is now available."
+            );
+
+            const button =
+                document.getElementById("startLearning");
+
+            button.href = "tutorial.html?id=" +
+                encodeURIComponent(purchase.tutorial_id);
+
+            button.hidden = false;
+
+            return;
+        }
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 2000)
+        );
+    }
+
+    setStatus(
+        "⏳",
+        "Confirmation pending",
+        "Your purchase has not been confirmed yet. Please refresh this page later."
+    );
+}
+
+verifyPurchase().catch(error => {
+
+    console.error(error);
+
+    setStatus(
+        "⚠️",
+        "Unable to confirm purchase",
+        "Please check My Learning or try again later."
+    );
+
+});
+
+</script>
+</body>
+</html>
