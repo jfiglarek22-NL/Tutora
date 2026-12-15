@@ -282,14 +282,18 @@ footer {
 
             <div class="payment-method">
 
-                <strong>💳 Test payment</strong>
+    <strong>🔒 Secure payment with Stripe</strong>
 
-                <p>
-                    Simulated checkout.
-                    No payment details required.
-                </p>
+    <p>
+        Pay using the available payment methods
+        on Stripe's secure checkout page.
+    </p>
 
-            </div>
+    <small>
+        Test mode — no real money will be charged.
+    </small>
+
+</div>
 
         </div>
 
@@ -445,7 +449,7 @@ async function loadCheckout() {
     }
 
     purchaseButton.textContent =
-        "Complete test purchase — " + money(tutorial.price);
+        "Continue to payment — " + money(tutorial.price);
 
     document.getElementById("loading").hidden = true;
 
@@ -456,29 +460,32 @@ async function loadCheckout() {
 purchaseButton.onclick = async () => {
 
     purchaseButton.disabled = true;
-    purchaseButton.textContent = "Processing...";
+    purchaseButton.textContent = "Connecting to Stripe...";
 
     try {
 
-        const { error } = await client.rpc(
-            "complete_test_purchase",
+        const { data, error } = await client.functions.invoke(
+            "create-checkout-session",
             {
-                p_tutorial_id: tutorialId
+                body: {
+                    tutorial_id: tutorialId
+                }
             }
         );
 
         if (error) throw error;
 
-        showMessage(
-            "Test purchase successful!",
-            true
-        );
+        if (!data || !data.url) {
+            throw new Error("Checkout session unavailable.");
+        }
 
-        purchaseButton.textContent = "Purchase complete!";
+        const checkoutUrl = new URL(data.url);
 
-        setTimeout(() => {
-            window.location.href = tutorialUrl;
-        }, 1500);
+        if (checkoutUrl.origin !== "https://checkout.stripe.com") {
+            throw new Error("Invalid checkout URL.");
+        }
+
+        window.location.href = checkoutUrl.href;
 
     } catch (error) {
 
@@ -487,7 +494,7 @@ purchaseButton.onclick = async () => {
         purchaseButton.disabled = false;
 
         purchaseButton.textContent =
-            "Complete test purchase — " + money(tutorial.price);
+            "Continue to payment — " + money(tutorial.price);
 
     }
 
