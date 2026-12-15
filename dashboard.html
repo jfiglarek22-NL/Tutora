@@ -295,31 +295,31 @@ h1 {
 
     <div class="stats">
 
-      <div class="stat">
-        <div class="icon">📚</div>
-        <p>My learning</p>
-        <h2>0</h2>
-      </div>
+  <div class="stat">
+    <div class="icon">📚</div>
+    <p>My learning</p>
+    <h2 id="learningCount">0</h2>
+  </div>
 
-      <div class="stat">
-        <div class="icon">🎬</div>
-        <p>My tutorials</p>
-        <h2 id="tutorialCount">0</h2>
-      </div>
+  <div class="stat">
+    <div class="icon">🎬</div>
+    <p>My tutorials</p>
+    <h2 id="tutorialCount">0</h2>
+  </div>
 
-      <div class="stat">
-        <div class="icon">💰</div>
-        <p>Total earnings</p>
-        <h2>€0.00</h2>
-      </div>
+  <div class="stat">
+    <div class="icon">💰</div>
+    <p>Total test earnings</p>
+    <h2 id="totalEarnings">€0.00</h2>
+  </div>
 
-      <div class="stat">
-        <div class="icon">👥</div>
-        <p>Students</p>
-        <h2>0</h2>
-      </div>
+  <div class="stat">
+    <div class="icon">👥</div>
+    <p>Students</p>
+    <h2 id="studentCount">0</h2>
+  </div>
 
-    </div>
+</div>
 
     <div class="banner">
 
@@ -382,18 +382,65 @@ async function checkUser() {
       return;
     }
 
-    const { count, error: countError } = await client
-    .from("tutorials")
-    .select("id", { count: "exact", head: true })
-    .eq("creator_id", data.user.id);
+    const userId = data.user.id;
 
-if (!countError) {
-    document.getElementById("tutorialCount").textContent = count ?? 0;
-} else {
-    document.getElementById("tutorialCount").textContent = "—";
-    console.error(countError);
-}
+const [learningResult, tutorialsResult, salesResult] =
+  await Promise.all([
 
+    client
+      .from("purchases")
+      .select("tutorial_id")
+      .eq("user_id", userId)
+      .eq("payment_status", "test"),
+
+    client
+      .from("tutorials")
+      .select("id", { count: "exact", head: true })
+      .eq("creator_id", userId),
+
+    client
+      .from("purchases")
+      .select(`
+        user_id,
+        creator_earnings,
+        tutorials!inner(creator_id)
+      `)
+      .eq("tutorials.creator_id", userId)
+      .eq("payment_status", "test")
+
+  ]);
+
+if (learningResult.error) throw learningResult.error;
+if (tutorialsResult.error) throw tutorialsResult.error;
+if (salesResult.error) throw salesResult.error;
+
+const learning = learningResult.data || [];
+const sales = salesResult.data || [];
+
+const totalEarnings = sales.reduce(
+  (total, sale) =>
+    total + Number(sale.creator_earnings || 0),
+  0
+);
+
+const uniqueStudents = new Set(
+  sales.map(sale => sale.user_id)
+).size;
+
+document.getElementById("learningCount").textContent =
+  new Set(learning.map(item => item.tutorial_id)).size;
+
+document.getElementById("tutorialCount").textContent =
+  tutorialsResult.count ?? 0;
+
+document.getElementById("totalEarnings").textContent =
+  new Intl.NumberFormat("en-IE", {
+    style: "currency",
+    currency: "EUR"
+  }).format(totalEarnings);
+
+document.getElementById("studentCount").textContent =
+  uniqueStudents;
     document.getElementById("loading").hidden = true;
     document.getElementById("app").hidden = false;
 
