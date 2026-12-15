@@ -232,6 +232,46 @@ h1 {
     padding: 15px;
   }
 }
+.learning-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.learning-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.learning-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.learning-card-content {
+  padding: 20px;
+}
+
+.learning-card h3 {
+  margin: 0 0 15px;
+  overflow-wrap: anywhere;
+}
+
+.view-all {
+  display: inline-block;
+  margin-top: 20px;
+  color: #536dfe;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.view-all:hover {
+  text-decoration: underline;
+}
 </style>
 </head>
 
@@ -339,20 +379,29 @@ h1 {
 
     <h2>My learning</h2>
 
-    <div class="empty">
+    <div class="empty" id="learningEmpty">
 
-      <div class="empty-icon">📚</div>
+  <div class="empty-icon">📚</div>
 
-      <h3>No tutorials yet</h3>
+  <h3>No tutorials yet</h3>
 
-      <p>Discover your next skill on Tutora.</p>
+  <p>Discover your next skill on Tutora.</p>
 
-      <a class="primary" href="index.html">
-        Explore tutorials
-      </a>
+  <a class="primary" href="explore.html">
+    Explore tutorials
+  </a>
 
-    </div>
+</div>
 
+<div id="learningContent" hidden>
+
+  <div class="learning-grid" id="learningGrid"></div>
+
+  <a class="view-all" href="my-learning.html">
+    View all my tutorials →
+  </a>
+
+</div>
     <p id="notice" role="status"></p>
 
   </main>
@@ -441,7 +490,66 @@ document.getElementById("totalEarnings").textContent =
 
 document.getElementById("studentCount").textContent =
   uniqueStudents;
-    document.getElementById("loading").hidden = true;
+    const learningIds = [...new Set(
+  learning.map(item => item.tutorial_id)
+)];
+
+if (learningIds.length > 0) {
+
+  const { data: recentTutorials, error: recentError } =
+    await client
+      .from("tutorials")
+      .select("id, title, thumbnail_url")
+      .in("id", learningIds)
+      .order("id")
+      .limit(3);
+
+  if (recentError) {
+    document.getElementById("notice").textContent =
+      "Unable to load your learning preview.";
+  } else if (recentTutorials?.length > 0) {
+
+    document.getElementById("learningEmpty").hidden = true;
+    document.getElementById("learningContent").hidden = false;
+
+    const grid = document.getElementById("learningGrid");
+
+    recentTutorials.forEach(tutorial => {
+
+      const card = document.createElement("div");
+      card.className = "learning-card";
+
+      if (tutorial.thumbnail_url) {
+        const image = document.createElement("img");
+        image.src = tutorial.thumbnail_url;
+        image.alt = tutorial.title;
+        card.appendChild(image);
+      }
+
+      const content = document.createElement("div");
+      content.className = "learning-card-content";
+
+      const title = document.createElement("h3");
+      title.textContent = tutorial.title;
+
+      const link = document.createElement("a");
+      link.className = "primary";
+      link.textContent = "Continue learning";
+      link.href = "tutorial.html?id=" +
+        encodeURIComponent(tutorial.id);
+
+      content.appendChild(title);
+      content.appendChild(link);
+      card.appendChild(content);
+      grid.appendChild(card);
+
+    });
+
+  }
+
+}
+
+document.getElementById("loading").hidden = true;
     document.getElementById("app").hidden = false;
 
   } catch (error) {
