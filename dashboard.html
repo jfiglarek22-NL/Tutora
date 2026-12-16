@@ -272,6 +272,32 @@ h1 {
 .view-all:hover {
   text-decoration: underline;
 }
+.progress-track {
+  height: 9px;
+  background: #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 15px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #536dfe;
+  border-radius: 10px;
+  transition: width 0.3s;
+}
+
+.progress-text {
+  font-size: 13px;
+  font-weight: bold;
+  color: #64748b;
+  margin: 8px 0 15px;
+}
+
+.learning-card .primary {
+  display: block;
+  text-align: center;
+}
 </style>
 </head>
 
@@ -513,7 +539,26 @@ if (learningIds.length > 0) {
     document.getElementById("learningContent").hidden = false;
 
     const grid = document.getElementById("learningGrid");
+    const { data: progressData, error: progressError } =
+      await client
+        .from("learning_progress")
+        .select("tutorial_id, progress_percent, completed")
+        .eq("user_id", userId)
+        .in("tutorial_id", learningIds);
 
+    if (progressError) {
+      console.error(progressError);
+
+      document.getElementById("notice").textContent =
+        "Unable to load your learning progress.";
+    }
+
+    const progressMap = new Map(
+      (progressData || []).map(item => [
+        item.tutorial_id,
+        item
+      ])
+    );
     recentTutorials.forEach(tutorial => {
 
       const card = document.createElement("div");
@@ -532,14 +577,55 @@ if (learningIds.length > 0) {
       const title = document.createElement("h3");
       title.textContent = tutorial.title;
 
+      const progress = progressMap.get(tutorial.id);
+      const completed = progress?.completed === true;
+
+      const percent = completed ? 100 : Math.max(
+        0, Math.min(99, Number(progress?.progress_percent) || 0)
+      );
+
+      const progressTrack = document.createElement("div");
+      progressTrack.className = "progress-track";
+
+      const progressBar = document.createElement("div");
+      progressBar.className = "progress-bar";
+      progressBar.style.width = percent + "%";
+
+      if (completed) {
+        progressBar.style.background = "#22c55e";
+      }
+
+      progressTrack.appendChild(progressBar);
+
+      const progressText = document.createElement("p");
+      progressText.className = "progress-text";
+
+      progressText.textContent = completed
+        ? "✓ Completed"
+        : Math.floor(percent) + "% completed";
+
+      if (completed) {
+        progressText.style.color = "#15803d";
+      }
+
       const link = document.createElement("a");
       link.className = "primary";
-      link.textContent = "Continue learning";
+
+      link.textContent = completed
+        ? "Watch again"
+        : percent > 0
+          ? "Continue learning"
+          : "Start learning";
+
       link.href = "tutorial.html?id=" +
         encodeURIComponent(tutorial.id);
 
-      content.appendChild(title);
-      content.appendChild(link);
+      content.append(
+        title,
+        progressTrack,
+        progressText,
+        link
+      );
       card.appendChild(content);
       grid.appendChild(card);
 
