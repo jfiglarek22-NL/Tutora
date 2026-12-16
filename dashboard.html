@@ -463,11 +463,9 @@ const [learningResult, tutorialsResult, salesResult] =
   await Promise.all([
 
     client
-      .from("purchases")
+      .from("learning_library")
       .select("tutorial_id")
-      .eq("user_id", userId)
-      .eq("payment_status", "test"),
-
+      .eq("user_id", userId),
     client
       .from("tutorials")
       .select("id", { count: "exact", head: true })
@@ -527,6 +525,7 @@ if (learningIds.length > 0) {
       .from("tutorials")
       .select("id, title, thumbnail_url")
       .in("id", learningIds)
+      .eq("published", true)
       .order("id")
       .limit(3);
 
