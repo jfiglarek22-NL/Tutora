@@ -205,6 +205,27 @@ footer {
         font-size: 28px;
     }
 }
+.progress-track {
+    height: 9px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #536dfe;
+    border-radius: 10px;
+    transition: width 0.3s;
+}
+
+.progress-text {
+    font-size: 13px;
+    font-weight: bold;
+    color: #64748b;
+    margin: 8px 0 0;
+}
 </style>
 </head>
 
@@ -278,6 +299,7 @@ async function loadLearning() {
                 )
             `)
             .eq("user_id", auth.user.id)
+            .eq("payment_status", "test")
             .order("created_at", { ascending: false });
 
         if (error) throw error;
@@ -306,6 +328,120 @@ async function loadLearning() {
 
             return;
         }
+
+        const { data: progressData, error: progressError } =
+            await client
+                .from("learning_progress")
+                .select("tutorial_id, progress_percent, completed")
+                .eq("user_id", auth.user.id);
+
+        if (progressError) throw progressError;
+        const progressMap = new Map(
+            (progressData || []).map(item => [
+                item.tutorial_id,
+                item
+            ])
+        );
+
+            const card = document.createElement("article");
+            card.className = "card";
+
+            const thumbnail = document.createElement("div");
+            thumbnail.className = "thumbnail";
+            thumbnail.textContent = "🎓";
+
+            if (tutorial.thumbnail_url) {
+
+                const img = document.createElement("img");
+
+                img.src = tutorial.thumbnail_url;
+                img.alt = tutorial.title;
+                img.loading = "lazy";
+
+                img.onerror = () => {
+                    thumbnail.textContent = "🎓";
+<script>
+
+const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function loadLearning() {
+
+    const status = document.getElementById("status");
+    const container = document.getElementById("tutorials");
+
+    try {
+
+        const { data: auth, error: authError } =
+            await client.auth.getUser();
+
+        if (authError || !auth.user) {
+            window.location.replace("auth.html");
+            return;
+        }
+
+        const { data, error } = await client
+            .from("purchases")
+            .select(`
+                created_at,
+                tutorials (
+                    id,
+                    title,
+                    description,
+                    category,
+                    thumbnail_url
+                )
+            `)
+            .eq("user_id", auth.user.id)
+            .eq("payment_status", "test")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        const tutorials = (data || [])
+            .map(purchase => purchase.tutorials)
+            .filter(Boolean);
+
+        container.replaceChildren();
+
+        status.textContent =
+            tutorials.length + " tutorial(s) in your library";
+
+        if (tutorials.length === 0) {
+
+            container.innerHTML = `
+                <div class="empty">
+                    <div style="font-size:48px">📚</div>
+                    <h2>Your learning journey starts here</h2>
+                    <p>You haven't purchased any tutorials yet.</p>
+                    <a class="button" href="explore.html">
+                        Explore tutorials
+                    </a>
+                </div>
+            `;
+
+            return;
+        }
+
+        const { data: progressData, error: progressError } =
+            await client
+                .from("learning_progress")
+                .select("tutorial_id, progress_percent, completed")
+                .eq("user_id", auth.user.id);
+
+        if (progressError) throw progressError;
+
+        const progressMap = new Map(
+            (progressData || []).map(item => [
+                item.tutorial_id,
+                item
+            ])
+        );
 
         tutorials.forEach(tutorial => {
 
@@ -349,18 +485,60 @@ async function loadLearning() {
             owned.className = "owned";
             owned.textContent = "✓ Purchased";
 
+            const progress = progressMap.get(tutorial.id);
+            const completed = progress?.completed === true;
+
+            const percent = completed ? 100 : Math.max(
+                0,
+                Math.min(
+                    99,
+                    Number(progress?.progress_percent) || 0
+                )
+            );
+
+            const progressTrack = document.createElement("div");
+            progressTrack.className = "progress-track";
+
+            const progressBar = document.createElement("div");
+            progressBar.className = "progress-bar";
+            progressBar.style.width = percent + "%";
+
+            if (completed) {
+                progressBar.style.background = "#22c55e";
+            }
+
+            progressTrack.appendChild(progressBar);
+
+            const progressText = document.createElement("p");
+            progressText.className = "progress-text";
+
+            progressText.textContent = completed
+                ? "✓ Completed"
+                : Math.floor(percent) + "% completed";
+
+            if (completed) {
+                progressText.style.color = "#15803d";
+            }
+
             const link = document.createElement("a");
             link.className = "button";
+
             link.href = "tutorial.html?id=" +
                 encodeURIComponent(tutorial.id);
 
-            link.textContent = "Continue learning";
+            link.textContent = completed
+                ? "Watch again"
+                : percent > 0
+                    ? "Continue learning"
+                    : "Start learning";
 
             content.append(
                 category,
                 title,
                 description,
                 owned,
+                progressTrack,
+                progressText,
                 link
             );
 
