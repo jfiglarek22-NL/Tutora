@@ -287,28 +287,39 @@ async function loadLearning() {
             return;
         }
 
-        const { data, error } = await client
-            .from("purchases")
-            .select(`
-                created_at,
-                tutorials (
+        const { data: library, error: libraryError } =
+            await client
+                .from("learning_library")
+                .select("tutorial_id")
+                .eq("user_id", auth.user.id);
+
+        if (libraryError) throw libraryError;
+
+        const tutorialIds = [...new Set(
+            (library || []).map(item => item.tutorial_id)
+        )];
+
+        let tutorials = [];
+
+        if (tutorialIds.length > 0) {
+
+            const { data, error } = await client
+                .from("tutorials")
+                .select(`
                     id,
                     title,
                     description,
                     category,
-                    thumbnail_url
-                )
-            `)
-            .eq("user_id", auth.user.id)
-            .eq("payment_status", "test")
-            .order("created_at", { ascending: false });
+                    thumbnail_url,
+                    price
+                `)
+                .in("id", tutorialIds)
+                .eq("published", true);
 
-        if (error) throw error;
+            if (error) throw error;
 
-        const tutorials = (data || [])
-            .map(purchase => purchase.tutorials)
-            .filter(Boolean);
-
+            tutorials = data || [];
+        }
         container.replaceChildren();
 
         status.textContent =
@@ -320,7 +331,7 @@ async function loadLearning() {
                 <div class="empty">
                     <div style="font-size:48px">📚</div>
                     <h2>Your learning journey starts here</h2>
-                    <p>You haven't purchased any tutorials yet.</p>
+                    <p>You haven't started or purchased any tutorials yet.</p>
                     <a class="button" href="explore.html">
                         Explore tutorials
                     </a>
@@ -385,7 +396,14 @@ async function loadLearning() {
 
             const owned = document.createElement("span");
             owned.className = "owned";
-            owned.textContent = "✓ Purchased";
+                        owned.textContent = Number(tutorial.price) === 0
+                ? "✓ Free tutorial"
+                : "✓ Purchased";
+
+            if (Number(tutorial.price) === 0) {
+                owned.style.background = "#e8ecff";
+                owned.style.color = "#536dfe";
+            }
 
             const progress = progressMap.get(tutorial.id);
             const completed = progress?.completed === true;
