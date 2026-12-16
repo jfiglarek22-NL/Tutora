@@ -198,7 +198,32 @@ footer {
             </div>
 
         </div>
+<div id="progressBox" hidden
+     style="background:white; border:1px solid #e5e7eb;
+     border-radius:14px; padding:20px; margin-top:20px;">
 
+    <strong>Your progress</strong>
+
+    <div style="background:#e5e7eb; height:10px;
+         border-radius:10px; overflow:hidden;
+         margin-top:12px;">
+
+        <div id="progressBar"
+             style="width:0%; height:100%;
+             background:#5365ef;
+             border-radius:10px;
+             transition:width 0.3s;">
+        </div>
+
+    </div>
+
+    <p id="progressText"
+       style="color:#64748b; font-size:14px;
+       margin-bottom:0;">
+        0% completed
+    </p>
+
+</div>
         <div class="card about">
             <h2>About this tutorial</h2>
             <p class="description" id="about"></p>
@@ -303,7 +328,145 @@ const client = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+async function setupLearningProgress(player, userId, tutorialId) {
 
+    const progressBox = document.getElementById("progressBox");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+
+    const { data: saved, error } = await client
+        .from("learning_progress")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("tutorial_id", tutorialId)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Progress loading failed:", error);
+        return;
+    }
+
+    let completed = saved?.completed || false;
+    let lastSaved = 0;
+    let saving = false;
+    let pending = false;
+
+    progressBox.hidden = false;
+
+    function updateProgress(percent) {
+        progressBar.style.width = percent + "%";
+
+        progressBar.style.background =
+            completed ? "#22c55e" : "#5365ef";
+
+        progressText.textContent = completed
+            ? "✓ Completed"
+            : Math.floor(percent) + "% completed";
+    }
+
+    updateProgress(Number(saved?.progress_percent || 0));
+
+    player.addEventListener("loadedmetadata", () => {
+
+        if (
+            saved &&
+            !completed &&
+            saved.position_seconds < player.duration
+        ) {
+            player.currentTime = saved.position_seconds;
+        }
+
+    }, { once: true });
+
+    async function saveProgress() {
+
+        if (!Number.isFinite(player.duration) ||
+            player.duration <= 0) return;
+
+        if (saving) {
+            pending = true;
+            return;
+        }
+
+        saving = true;
+        lastSaved = Date.now();
+
+        const position = player.currentTime;
+        const duration = player.duration;
+
+        if (player.ended) {
+            completed = true;
+        }
+
+        const percent = completed
+            ? 100
+            : Math.min(99, Math.floor(
+                (position / duration) * 100
+            ));
+
+        updateProgress(percent);
+
+        try {
+
+            const { error } = await client
+                .from("learning_progress")
+                .upsert({
+                    user_id: userId,
+                    tutorial_id: tutorialId,
+                    position_seconds: position,
+                    duration_seconds: duration,
+                    progress_percent: percent,
+                    completed: completed,
+                    updated_at: new Date().toISOString()
+                }, {
+                    onConflict: "user_id,tutorial_id"
+                });
+
+            if (error) {
+                console.error("Progress saving failed:", error);
+            }
+
+        } catch (error) {
+            console.error(error);
+        } finally {
+            saving = false;
+
+            if (pending) {
+                pending = false;
+                saveProgress();
+            }
+        }
+    }
+
+    player.addEventListener("timeupdate", () => {
+
+        if (!Number.isFinite(player.duration) ||
+            player.duration <= 0) return;
+
+        const percent = completed
+            ? 100
+            : Math.min(99, Math.floor(
+                (player.currentTime / player.duration) * 100
+            ));
+
+        updateProgress(percent);
+
+        if (!player.paused &&
+            Date.now() - lastSaved >= 5000) {
+            saveProgress();
+        }
+
+    });
+
+    player.addEventListener("pause", saveProgress);
+    player.addEventListener("ended", saveProgress);
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && player.currentTime > 0) {
+            saveProgress();
+        }
+    });
+}
 async function loadTutorial() {
 
     const params = new URLSearchParams(
@@ -430,7 +593,11 @@ if (!data.video_path) {
 
     } else {
 
-        player.src = signedData.signedUrl;
+        if (!isOwner) {
+    await setupLearningProgress(player, user.id, data.id);
+}
+
+player.src = signedData.signedUrl;
         player.style.display = "block";
         placeholder.style.display = "none";
 
