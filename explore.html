@@ -1,633 +1,742 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Explore | Tutora</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f4f6fa;
-    color: #111a30;
-}
-
-header {
-    background: white;
-    padding: 20px 6%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #e5e7eb;
-}
-
-.logo {
-    font-size: 26px;
-    font-weight: 900;
-    text-decoration: none;
-    color: #111a30;
-}
-
-.logo span {
-    color: #536dfe;
-}
-
-nav a {
-    color: #475569;
-    text-decoration: none;
-    margin-left: 20px;
-    font-size: 14px;
-}
-
-.hero {
-    background: #111a30;
-    color: white;
-    text-align: center;
-    padding: 65px 20px;
-}
-
-.hero h1 {
-    font-size: 38px;
-    margin: 0 0 15px;
-}
-
-.hero p {
-    color: #cbd5e1;
-}
-
-.search {
-    max-width: 600px;
-    margin: 30px auto 0;
-}
-
-.search input {
-    width: 100%;
-    padding: 17px;
-    border: none;
-    border-radius: 9px;
-    font-size: 16px;
-}
-
-main {
-    max-width: 1200px;
-    margin: auto;
-    padding: 35px 20px;
-}
-
-.filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 35px;
-}
-
-.filter {
-    background: white;
-    color: #475569;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 12px 20px;
-    cursor: pointer;
-}
-
-.filter.active {
-    background: #536dfe;
-    color: white;
-    border-color: #536dfe;
-}
-
-#tutorials {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fill, minmax(260px, 1fr));
-    gap: 22px;
-}
-
-.card {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.thumbnail {
-    height: 170px;
-    background: #111a30;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 50px;
-}
-
-.content {
-    padding: 20px;
-}
-
-.category {
-    color: #536dfe;
-    font-size: 12px;
-    font-weight: bold;
-    text-transform: uppercase;
-}
-
-.card h3 {
-    margin: 12px 0;
-}
-
-.description {
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-.price {
-    font-size: 22px;
-    font-weight: bold;
-    margin-top: 20px;
-}
-
-#status {
-    color: #64748b;
-    margin-bottom: 20px;
-}
-
-footer {
-    text-align: center;
-    padding: 40px;
-    color: #64748b;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore tutorials and discover your next skill on Tutora.">
+  <title>Explore | Tutora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #101a32;
+      --muted: #64748b;
+      --accent: #536dfe;
+      --accent-dark: #4052d6;
+      --paper: #f7f8fc;
+      --border: #e5e9f1;
+      --width: 1200px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p { margin: 0; }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid #8e9fff; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(var(--width), calc(100% - 64px)); margin-inline: auto; }
+    header { background: white; border-bottom: 1px solid var(--border); }
+    .header-inner {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+    }
+    .logo { font-size: 30px; font-weight: 800; letter-spacing: -1.9px; line-height: 1; }
+    .logo span { color: var(--accent); }
+    nav, .footer-links { display: flex; align-items: center; gap: 27px; flex-wrap: wrap; }
+    nav a, .footer-links a { font-size: 14px; font-weight: 600; color: #475569; }
+    nav a:hover, nav a.active, .footer-links a:hover { color: var(--accent-dark); }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--accent);
+      color: white;
+      border: 0;
+      border-radius: 11px;
+      padding: 14px 21px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background .2s, transform .2s;
+    }
+    .button:hover { color: white; background: var(--accent-dark); transform: translateY(-2px); }
+    main { flex: 1; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin-top: 28px;
+      min-height: 310px;
+      padding: 55px 58px;
+      color: white;
+      border-radius: 28px;
+      background: radial-gradient(ellipse at 87% 45%, #3248b7, #1c2b61 34%, transparent 65%),
+                  linear-gradient(125deg, #101a32 10%, #152449 100%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+    .hero h1 {
+      font-size: clamp(36px, 5vw, 58px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -.055em;
+    }
+    .hero h1 span { color: #a7b5ff; }
+    .hero p { color: #d3dbef; font-size: 16px; line-height: 1.7; margin-top: 17px; }
+    .hero-art {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 38%;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    .hero-art::before, .hero-art::after, .orbit {
+      content: "";
+      position: absolute;
+      border: 1px solid #b5c3ff30;
+      border-radius: 50%;
+      width: 82%;
+      aspect-ratio: 1;
+    }
+    .hero-art::after { width: 62%; }
+    .orbit { width: 42%; }
+    .lens {
+      width: 100px;
+      height: 100px;
+      border: 18px solid #c9d2ffcc;
+      border-radius: 50%;
+      transform: rotate(-35deg);
+      box-shadow: 0 10px 38px #09164075;
+      position: relative;
+    }
+    .lens::after {
+      content: "";
+      position: absolute;
+      width: 17px;
+      height: 60px;
+      left: 50%;
+      top: 72px;
+      transform: translateX(-50%);
+      border-radius: 10px;
+      background: #c9d2ffcc;
+    }
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      max-width: 560px;
+      margin-top: 27px;
+      background: white;
+      padding: 7px 17px;
+      border-radius: 13px;
+      box-shadow: 0 12px 35px #06102650;
+    }
+    .search-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      border: 2px solid #758198;
+      border-radius: 50%;
+      position: relative;
+      margin-right: 3px;
+    }
+    .search-icon::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 2px;
+      background: #758198;
+      right: -5px;
+      bottom: -3px;
+      transform: rotate(45deg);
+    }
+    .search input { flex: 1; min-width: 0; padding: 13px 0; border: 0; background: transparent; color: var(--ink); font-size: 14px; }
+    .search input::placeholder { color: #68758a; }
+    .catalog { padding-block: 42px 72px; }
+    .section-heading { display: flex; justify-content: space-between; gap: 15px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
+    .section-heading h2 { font-size: clamp(25px, 3vw, 34px); font-weight: 800; letter-spacing: -.04em; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; }
+    .filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: white;
+      color: #475569;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: background .2s, color .2s, border .2s;
+    }
+    .filter:hover { border-color: #b7c1ff; color: var(--accent-dark); }
+    .filter.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .filter-icon { font-size: 17px; font-weight: 800; line-height: 1; }
+    .filter[data-category="Technology"] .filter-icon { color: #4657d3; }
+    .filter[data-category="Design"] .filter-icon { color: #864dc4; }
+    .filter[data-category="Business"] .filter-icon { color: #247b62; }
+    .filter[data-category="Creative"] .filter-icon { color: #b76a31; }
+    .filter.active .filter-icon { color: white; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 24px 0;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    #status { color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .controls select {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    .reset {
+      border: 0;
+      background: transparent;
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 12px 6px;
+    }
+    .reset:hover { text-decoration: underline; }
+    #tutorials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      transition: transform .2s, box-shadow .2s, border .2s;
+    }
+    .card:hover, .card:focus-within { transform: translateY(-4px); border-color: #b7c1ff; box-shadow: 0 14px 32px #2837710d; }
+    .technology { --tone: #4657d3; --tint: #e9edff; }
+    .design { --tone: #864dc4; --tint: #f1e8ff; }
+    .business { --tone: #247b62; --tint: #e2f5ee; }
+    .creative { --tone: #b76a31; --tint: #fff0e3; }
+    .thumbnail {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 75% 15%, #ffffff80, transparent 70%), var(--tint, #e9edff);
+      color: var(--tone, #5264da);
+      font-size: 45px;
+      font-weight: 800;
+    }
+    .thumbnail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .heart {
+      position: absolute;
+      z-index: 2;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid #e5e9f1;
+      background: white;
+      color: #475569;
+      cursor: pointer;
+      font: 26px/1 Arial, sans-serif;
+      box-shadow: 0 3px 15px #101a321c;
+      transition: color .2s, transform .2s;
+    }
+    .heart:hover { transform: scale(1.09); color: #dc3158; }
+    .heart[aria-pressed="true"] { color: #dc3158; }
+    .heart:disabled { opacity: .6; cursor: wait; }
+    .content { padding: 22px; display: flex; flex: 1; flex-direction: column; min-width: 0; }
+    .category { font-size: 11px; font-weight: 800; color: var(--tone, var(--accent-dark)); letter-spacing: .06em; text-transform: uppercase; }
+    .card h3 { margin: 10px 0 8px; font-size: 19px; line-height: 1.4; letter-spacing: -.025em; overflow-wrap: anywhere; }
+    .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 18px; }
+    .card-link:focus-visible { outline: none; }
+    .card-link:focus-visible::after { outline: 3px solid var(--accent); outline-offset: -3px; }
+    .rating { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+    .stars { color: #ad6b0d; font-size: 15px; letter-spacing: 1px; }
+    .description {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      margin-bottom: 19px;
+    }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); }
+    .price { font-weight: 800; font-size: 16px; }
+    .arrow { color: var(--accent-dark); font-size: 22px; font-weight: 700; line-height: 1; transition: transform .2s; }
+    .card:hover .arrow { transform: translateX(4px); }
+    .empty { grid-column: 1 / -1; background: white; border: 1px solid var(--border); border-radius: 18px; text-align: center; padding: 45px 20px; }
+    .empty h3 { font-size: 21px; margin-bottom: 10px; }
+    .empty p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .empty .button { margin-top: 18px; }
+    #notice { color: var(--accent-dark); font-size: 14px; margin-bottom: 14px; }
+    footer { background: white; border-top: 1px solid var(--border); }
+    .footer-inner { min-height: 108px; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; padding-block: 25px; }
+    .copyright { font-size: 12px; color: var(--muted); }
+    @media (max-width: 900px) {
+      .hero { padding: 45px 38px; }
+      .hero-art { opacity: .5; }
+      #tutorials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 36px); }
+      .header-inner { flex-wrap: wrap; gap: 18px; padding-block: 19px; min-height: auto; }
+      nav { gap: 14px; }
+      nav a { font-size: 13px; }
+      nav .button { padding: 10px 14px; font-size: 12px; }
+      .hero { margin-top: 18px; padding: 35px 24px; min-height: 0; border-radius: 20px; }
+      .hero-art { display: none; }
+      .hero p { font-size: 14px; }
+      .catalog { padding-block: 32px 48px; }
+      .filters { gap: 8px; }
+      .filter { padding: 10px 12px; font-size: 12px; }
+      .controls { gap: 8px; }
+      .controls select { font-size: 12px; padding: 10px; }
+      #tutorials { gap: 14px; }
+    }
+    @media (max-width: 480px) {
+      .wrap { width: calc(100% - 28px); }
+      nav { width: 100%; justify-content: space-between; }
+      .hero h1 { font-size: 35px; }
+      #tutorials { grid-template-columns: 1fr; }
+      .hero { padding-inline: 20px; }
+      .search input { font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
 </head>
-
 <body>
-
-<header>
-    <a class="logo" href="index.html">
-        Tutora<span>.</span>
-    </a>
-
-    <nav>
+  <header>
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html" aria-label="Tutora home">Tutora<span>.</span></a>
+      <nav aria-label="Main navigation">
         <a href="index.html">Home</a>
+        <a href="explore.html" class="active" aria-current="page">Explore</a>
+        <a href="wishlist.html">Wishlist</a>
+        <a href="dashboard.html" class="button">Dashboard <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="heroHeading">
+      <div class="hero-content">
+        <h1 id="heroHeading">Discover your <span>next skill.</span></h1>
+        <p>Find practical tutorials and learn something new at your own pace.</p>
+        <div class="search" role="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="searchInput" type="search" placeholder="What do you want to learn?" aria-label="Search tutorials">
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="orbit"></span>
+        <span class="lens"></span>
+      </div>
+    </section>
+
+    <section class="catalog" aria-labelledby="catalogHeading">
+      <div class="section-heading">
+        <h2 id="catalogHeading">Explore tutorials</h2>
+      </div>
+
+      <div class="filters" role="group" aria-label="Tutorial categories">
+        <button type="button" class="filter active" data-category="All" aria-pressed="true">All tutorials</button>
+        <button type="button" class="filter" data-category="Technology" aria-pressed="false"><span class="filter-icon" aria-hidden="true">&lt;/&gt;</span>Technology</button>
+        <button type="button" class="filter" data-category="Design" aria-pressed="false"><span class="filter-icon" aria-hidden="true">✳</span>Design</button>
+        <button type="button" class="filter" data-category="Business" aria-pressed="false"><span class="filter-icon" aria-hidden="true">↗</span>Business</button>
+        <button type="button" class="filter" data-category="Creative" aria-pressed="false"><span class="filter-icon" aria-hidden="true">▷</span>Creative</button>
+      </div>
+
+      <div class="toolbar">
+        <p id="status" role="status">Loading tutorials…</p>
+        <div class="controls">
+          <select id="sortSelect" aria-label="Sort tutorials">
+            <option value="newest">Newest first</option>
+            <option value="rating">Highest rated</option>
+            <option value="reviews">Most reviewed</option>
+            <option value="price-low">Price: Low to high</option>
+            <option value="price-high">Price: High to low</option>
+          </select>
+          <select id="priceFilter" aria-label="Filter by price">
+            <option value="all">All prices</option>
+            <option value="free">Free tutorials</option>
+            <option value="paid">Paid tutorials</option>
+            <option value="under10">Under €10</option>
+            <option value="10to25">€10 – €25</option>
+            <option value="over25">Over €25</option>
+          </select>
+          <button type="button" class="reset" id="resetFilters" hidden>Clear filters</button>
+        </div>
+      </div>
+      <p id="notice" role="status" hidden></p>
+      <div id="tutorials"></div>
+      <noscript><p class="empty">Enable JavaScript to browse tutorials.</p></noscript>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="logo" href="index.html" aria-label="Tutora home">Tutora<span>.</span></a>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explore</a>
         <a href="dashboard.html">Dashboard</a>
-    </nav>
-</header>
-
-<section class="hero">
-    <h1>Discover your next skill.</h1>
-
-    <p>Explore tutorials and learn something new.</p>
-
-    <div class="search">
-        <input
-            id="searchInput"
-            type="text"
-            placeholder="What do you want to learn?"
-        >
+      </div>
+      <p class="copyright">© 2026 Tutora.</p>
     </div>
-</section>
+  </footer>
 
-<main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+    const client = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
-    <div class="filters">
-        <button class="filter active" data-category="All">
-            All tutorials
-        </button>
+    let allTutorials = [];
+    let selectedCategory = "All";
+    let loaded = false;
+    let currentUser = null;
+    let wishlistIds = new Set();
+    const pendingWishlist = new Set();
+    const themes = {
+      Technology: { css: "technology", icon: "</>" },
+      Design: { css: "design", icon: "✳" },
+      Business: { css: "business", icon: "↗" },
+      Creative: { css: "creative", icon: "▷" }
+    };
+    const byId = id => document.getElementById(id);
+    const categoryButtons = [...document.querySelectorAll(".filter")];
 
-        <button class="filter" data-category="Technology">
-            💻 Technology
-        </button>
+    function element(tag, className, value) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (value !== undefined) node.textContent = value;
+      return node;
+    }
 
-        <button class="filter" data-category="Design">
-            🎨 Design
-        </button>
+    function showNotice(message) {
+      byId("notice").textContent = message;
+      byId("notice").hidden = !message;
+    }
 
-        <button class="filter" data-category="Business">
-            📈 Business
-        </button>
+    async function loadWishlist() {
+      wishlistIds.clear();
+      const { data, error: authError } = await client.auth.getUser();
+      currentUser = authError ? null : data?.user;
+      if (!currentUser) return;
 
-        <button class="filter" data-category="Creative">
-            🎬 Creative
-        </button>
-    </div>
-
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:15px; flex-wrap:wrap;">
-
-    <h2>Explore tutorials</h2>
-
-    <select id="sortSelect"
-            aria-label="Sort tutorials"
-            style="padding:12px 16px; border:1px solid #e5e7eb; border-radius:8px; background:white; color:#334155; font-size:14px; cursor:pointer;">
-
-        <option value="newest">Newest first</option>
-
-        <option value="rating">Highest rated</option>
-
-        <option value="reviews">Most reviewed</option>
-
-        <option value="price-low">Price: Low to high</option>
-
-        <option value="price-high">Price: High to low</option>
-
-    </select>
-<select id="priceFilter"
-    aria-label="Filter by price"
-    style="padding:12px 16px; border:1px solid #e5e7eb; border-radius:8px; background:white; color:#334155; font-size:14px; cursor:pointer;">
-
-    <option value="all">All prices</option>
-    <option value="free">Free tutorials</option>
-    <option value="paid">Paid tutorials</option>
-    <option value="under10">Under €10</option>
-    <option value="10to25">€10 - €25</option>
-    <option value="over25">Over €25</option>
-
-</select>
-</div>
-
-    <p id="status">Loading tutorials...</p>
-
-    <div id="tutorials"></div>
-
-</main>
-
-<footer>
-    © 2026 Tutora. Learn. Create. Share.
-</footer>
-
-<script>
-
-const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
-
-const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-let allTutorials = [];
-let selectedCategory = "All";
-let loaded = false;
-let currentUser = null;
-let wishlistIds = new Set();
-const icons = {
-    Technology: "💻",
-    Design: "🎨",
-    Business: "📈",
-    Creative: "🎬"
-};
-async function loadWishlist() {
-    wishlistIds.clear();
-
-    const { data: { user }, error: authError } =
-        await client.auth.getUser();
-
-    currentUser = authError ? null : user;
-
-    if (!currentUser) return;
-
-    const { data, error } = await client
+      const { data: saved, error } = await client
         .from("wishlist")
         .select("tutorial_id")
         .eq("user_id", currentUser.id);
 
-    if (error) {
+      if (error) {
         console.error(error);
+        showNotice("Unable to load your wishlist. Please refresh to try again.");
         return;
+      }
+
+      wishlistIds = new Set((saved || []).map(item => item.tutorial_id));
     }
 
-    wishlistIds = new Set(
-        (data || []).map(item => item.tutorial_id)
-    );
-}
-async function toggleWishlist(tutorialId) {
-
-    if (!currentUser) {
-        alert("Log in to save tutorials to your wishlist.");
+    async function toggleWishlist(tutorialId) {
+      if (!currentUser) {
+        showNotice("Log in to save tutorials to your wishlist.");
         return;
-    }
+      }
+      if (pendingWishlist.has(tutorialId)) return;
+      pendingWishlist.add(tutorialId);
+      showNotice("");
+      renderTutorials();
 
-    if (wishlistIds.has(tutorialId)) {
-
-        const { error } = await client
+      try {
+        if (wishlistIds.has(tutorialId)) {
+          const { error } = await client
             .from("wishlist")
             .delete()
             .eq("user_id", currentUser.id)
             .eq("tutorial_id", tutorialId);
-
-        if (error) {
-            console.error(error);
-            alert("Unable to remove favorite.");
-            return;
-        }
-
-        wishlistIds.delete(tutorialId);
-
-    } else {
-
-        const { error } = await client
+          if (error) throw error;
+          wishlistIds.delete(tutorialId);
+          showNotice("Removed from your wishlist.");
+        } else {
+          const { error } = await client
             .from("wishlist")
-            .insert({
-                user_id: currentUser.id,
-                tutorial_id: tutorialId
-            });
-
-        if (error) {
-            console.error(error);
-            alert("Unable to save favorite.");
-            return;
+            .insert({ user_id: currentUser.id, tutorial_id: tutorialId });
+          if (error) throw error;
+          wishlistIds.add(tutorialId);
+          showNotice("Saved to your wishlist.");
         }
-
-        wishlistIds.add(tutorialId);
-    }
-
-    renderTutorials();
-}
-async function loadTutorials() {
-await loadWishlist();
-    const { data, error } = await client
-        .from("tutorials")
-        .select("id, title, description, category, price, thumbnail_url, reviews(rating)")
-        .eq("published", true)
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        document.getElementById("status").textContent =
-            "Unable to load tutorials.";
-
+      } catch (error) {
         console.error(error);
-        return;
-    }
-
-    allTutorials = data || [];
-    loaded = true;
-
-    renderTutorials();
-}
-
-function renderTutorials() {
-
-    if (!loaded) return;
-
-    const search = document
-        .getElementById("searchInput")
-        .value.toLowerCase().trim();
-
-    const filtered = allTutorials.filter(tutorial => {
-
-        const matchesCategory =
-            selectedCategory === "All" ||
-            tutorial.category === selectedCategory;
-
-        const matchesSearch =
-            (tutorial.title || "").toLowerCase().includes(search) ||
-            (tutorial.description || "").toLowerCase().includes(search);
-
-        const priceFilter = document.getElementById("priceFilter").value;
-const price = Number(tutorial.price);
-
-const matchesPrice =
-    priceFilter === "all" ||
-    (priceFilter === "free" && price === 0) ||
-    (priceFilter === "paid" && price > 0) ||
-    (priceFilter === "under10" && price > 0 && price < 10) ||
-    (priceFilter === "10to25" && price >= 10 && price <= 25) ||
-    (priceFilter === "over25" && price > 25);
-
-return matchesCategory && matchesSearch && matchesPrice;
-    });
-const sort = document.getElementById("sortSelect").value;
-
-function getAverageRating(tutorial) {
-    const reviews = tutorial.reviews || [];
-
-    return reviews.length > 0
-        ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviews.length
-        : 0;
-}
-
-if (sort === "price-low") {
-
-    filtered.sort((a, b) => Number(a.price) - Number(b.price));
-
-} else if (sort === "price-high") {
-
-    filtered.sort((a, b) => Number(b.price) - Number(a.price));
-
-} else if (sort === "highest-rated") {
-
-    filtered.sort((a, b) => getAverageRating(b) - getAverageRating(a));
-
-} else if (sort === "most-reviewed") {
-
-    filtered.sort((a, b) =>
-        (b.reviews || []).length - (a.reviews || []).length
-    );
-
-}
-    const container = document.getElementById("tutorials");
-
-    container.replaceChildren();
-
-    document.getElementById("status").textContent =
-        filtered.length === 0
-            ? "No tutorials found."
-            : filtered.length + " tutorial(s) found";
-
-    filtered.forEach(tutorial => {
-
-        const card = document.createElement("article");
-        card.className = "card";
-
-      const thumbnail = document.createElement("div");
-thumbnail.className = "thumbnail";
-
-if (tutorial.thumbnail_url) {
-    const img = document.createElement("img");
-    img.src = tutorial.thumbnail_url;
-    img.alt = tutorial.title;
-    img.style.width = "100%";
-    img.style.height = "100%";
-    img.style.objectFit = "cover";
-    thumbnail.style.overflow = "hidden";
-    thumbnail.appendChild(img);
-} else {
-    thumbnail.textContent = icons[tutorial.category] || "📚";
-}
-
-        const content = document.createElement("div");
-        content.className = "content";
-
-        const category = document.createElement("div");
-        category.className = "category";
-        category.textContent = tutorial.category;
-
-        const title = document.createElement("h3");
-        title.textContent = tutorial.title;
-
-        const description = document.createElement("p");
-        description.className = "description";
-        description.textContent = tutorial.description;
-
-        const price = document.createElement("div");
-        price.className = "price";
-        price.textContent =
-            Number(tutorial.price) === 0
-                ? "Free"
-                : "€" + Number(tutorial.price).toFixed(2);
-
-        const reviews = tutorial.reviews || [];
-
-const reviewCount = reviews.length;
-
-const averageRating = reviewCount > 0
-    ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviewCount
-    : 0;
-
-const rating = document.createElement("div");
-
-rating.style.cssText =
-    "display:flex;align-items:center;gap:6px;margin:8px 0;font-size:14px;";
-
-const stars = document.createElement("span");
-
-stars.style.color = "#f5b301";
-stars.style.fontSize = "18px";
-
-stars.textContent =
-    "★".repeat(Math.round(averageRating)) +
-    "☆".repeat(5 - Math.round(averageRating));
-
-const ratingText = document.createElement("span");
-
-ratingText.style.color = "#64748b";
-
-ratingText.textContent = reviewCount > 0
-    ? averageRating.toFixed(1) + " (" + reviewCount + ")"
-    : "No reviews yet";
-
-rating.append(stars, ratingText);
-const heart = document.createElement("button");
-
-heart.type = "button";
-
-heart.textContent =
-    wishlistIds.has(tutorial.id) ? "♥" : "♡";
-
-heart.style.cssText = `
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 38px;
-    height: 38px;
-    border: none;
-    border-radius: 50%;
-    background: white;
-    font-size: 24px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-`;
-
-heart.style.color =
-    wishlistIds.has(tutorial.id) ? "#ef4444" : "#64748b";
-
-heart.setAttribute("aria-label", "Toggle favorite");
-
-heart.setAttribute(
-    "aria-pressed",
-    String(wishlistIds.has(tutorial.id))
-);
-
-heart.onclick = async (event) => {
-    event.stopPropagation();
-
-    heart.disabled = true;
-
-    try {
-        await toggleWishlist(tutorial.id);
-    } finally {
-        heart.disabled = false;
-    }
-};
-
-thumbnail.style.position = "relative";
-thumbnail.appendChild(heart);
-content.append(category, title, rating, description, price);
-
-       card.append(thumbnail, content);
-
-card.style.cursor = "pointer";
-card.tabIndex = 0;
-card.setAttribute("role", "link");
-
-function openTutorial() {
-    window.location.href =
-        "tutorial.html?id=" + encodeURIComponent(tutorial.id);
-}
-
-card.addEventListener("click", openTutorial);
-
-card.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-        openTutorial();
-    }
-});
-
-container.appendChild(card);
-    });
-}
-
-document.querySelectorAll(".filter").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        document.querySelectorAll(".filter").forEach(btn => {
-            btn.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        selectedCategory = button.dataset.category;
-
+        showNotice("Unable to update your wishlist. Please try again.");
+      } finally {
+        pendingWishlist.delete(tutorialId);
         renderTutorials();
-    });
-});
+      }
+    }
 
-document.getElementById("searchInput")
-    .addEventListener("input", renderTutorials);
-document.getElementById("sortSelect")
-    .addEventListener("change", renderTutorials);
-const urlParams = new URLSearchParams(window.location.search);
-document.getElementById("priceFilter")
-    .addEventListener("change", renderTutorials);
-const categoryFromURL = urlParams.get("category");
-const searchFromURL = urlParams.get("search");
-
-if (searchFromURL !== null) {
-    document.getElementById("searchInput").value = searchFromURL;
-}
-
-if (categoryFromURL) {
-    document.querySelectorAll(".filter").forEach(button => {
-        if (button.dataset.category === categoryFromURL) {
-            button.click();
+    async function loadTutorials() {
+      try {
+        if (!client) throw new Error("Supabase unavailable.");
+        try {
+          await loadWishlist();
+        } catch (error) {
+          console.error(error);
+          showNotice("Unable to load wishlist.");
         }
-    });
-}
 
-loadTutorials();
+        const { data, error } = await client
+          .from("tutorials")
+          .select("id, title, description, category, price, thumbnail_url, reviews(rating)")
+          .eq("published", true)
+          .order("created_at", { ascending: false });
 
-</script>
+        if (error) throw error;
+        allTutorials = (data || []).filter(tutorial => tutorial.id);
+        loaded = true;
+        renderTutorials();
+      } catch (error) {
+        console.error(error);
+        byId("status").textContent = "Unable to load tutorials.";
+        const box = element("div", "empty");
+        const heading = element("h3", "", "Something went wrong");
+        const description = element("p", "", "Refresh the page to try again.");
+        const retry = element("button", "button", "Refresh page");
+        retry.type = "button";
+        retry.addEventListener("click", () => window.location.reload());
+        box.append(heading, description, retry);
+        byId("tutorials").replaceChildren(box);
+      }
+    }
 
+    function getRating(tutorial) {
+      const ratings = (Array.isArray(tutorial.reviews) ? tutorial.reviews : [])
+        .map(review => Number(review.rating))
+        .filter(value => Number.isFinite(value) && value >= 1 && value <= 5);
+      return {
+        count: ratings.length,
+        average: ratings.length ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length : 0
+      };
+    }
+
+    function numericPrice(tutorial) {
+      const value = Number(tutorial.price);
+      return tutorial.price === null || tutorial.price === undefined ||
+        tutorial.price === "" || !Number.isFinite(value) || value < 0
+        ? null : value;
+    }
+
+    function formatPrice(tutorial) {
+      const price = numericPrice(tutorial);
+      if (price === null) return "View tutorial";
+      return price === 0 ? "Free" :
+        new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(price);
+    }
+
+    function matchesPrice(tutorial, filter) {
+      const price = numericPrice(tutorial);
+      if (filter === "all") return true;
+      if (price === null) return false;
+      return (filter === "free" && price === 0) ||
+        (filter === "paid" && price > 0) ||
+        (filter === "under10" && price > 0 && price < 10) ||
+        (filter === "10to25" && price >= 10 && price <= 25) ||
+        (filter === "over25" && price > 25);
+    }
+
+    function comparePrices(a, b, direction) {
+      const x = numericPrice(a);
+      const y = numericPrice(b);
+      if (x === null) return y === null ? 0 : 1;
+      if (y === null) return -1;
+      return direction * (x - y);
+    }
+
+    function getFilteredTutorials() {
+      const search = byId("searchInput").value.toLowerCase().trim();
+      const filter = byId("priceFilter").value;
+      const sort = byId("sortSelect").value;
+
+      const results = allTutorials.filter(tutorial => {
+        const matchesCategory = selectedCategory === "All" || tutorial.category === selectedCategory;
+        const matchesSearch = (tutorial.title || "").toLowerCase().includes(search) ||
+          (tutorial.description || "").toLowerCase().includes(search);
+        return matchesCategory && matchesSearch && matchesPrice(tutorial, filter);
+      });
+
+      if (sort === "price-low") {
+        results.sort((a, b) => comparePrices(a, b, 1));
+      } else if (sort === "price-high") {
+        results.sort((a, b) => comparePrices(a, b, -1));
+      } else if (sort === "rating") {
+        results.sort((a, b) => getRating(b).average - getRating(a).average);
+      } else if (sort === "reviews") {
+        results.sort((a, b) => getRating(b).count - getRating(a).count);
+      }
+
+      return results;
+    }
+
+    function createTutorialCard(tutorial) {
+      const theme = Object.hasOwn(themes, tutorial.category)
+        ? themes[tutorial.category] : { css: "technology", icon: "▷" };
+
+      const card = element("article", "card " + theme.css);
+      const thumbnail = element("div", "thumbnail");
+      const fallback = element("span", "", theme.icon);
+      fallback.setAttribute("aria-hidden", "true");
+      thumbnail.appendChild(fallback);
+
+      if (tutorial.thumbnail_url) {
+        try {
+          const url = new URL(tutorial.thumbnail_url, window.location.href);
+          if (url.protocol === "https:") {
+            const img = document.createElement("img");
+            img.alt = "";
+            img.loading = "lazy";
+            img.addEventListener("error", () => img.remove(), { once: true });
+            img.src = url.href;
+            thumbnail.appendChild(img);
+          }
+        } catch {
+          // The category symbol stays visible if the thumbnail is unavailable.
+        }
+      }
+
+      const saved = wishlistIds.has(tutorial.id);
+      const heart = element("button", "heart", saved ? "♥" : "♡");
+      heart.type = "button";
+      heart.disabled = pendingWishlist.has(tutorial.id);
+      heart.setAttribute("aria-label", (saved ? "Remove from wishlist: " : "Save to wishlist: ") + tutorial.title);
+      heart.setAttribute("aria-pressed", String(saved));
+      heart.addEventListener("click", () => toggleWishlist(tutorial.id));
+      thumbnail.appendChild(heart);
+
+      const content = element("div", "content");
+      const category = element("span", "category", tutorial.category || "Tutorial");
+      const title = element("h3");
+      const link = element("a", "card-link", tutorial.title || "Untitled tutorial");
+      link.href = "tutorial.html?id=" + encodeURIComponent(tutorial.id);
+      title.appendChild(link);
+
+      const { count, average } = getRating(tutorial);
+      const rating = element("div", "rating");
+      const rounded = Math.round(average);
+      const stars = element("span", "stars", "★".repeat(rounded) + "☆".repeat(5 - rounded));
+      stars.setAttribute("aria-hidden", "true");
+      const ratingText = element("span", "", count
+        ? average.toFixed(1) + " (" + count + (count === 1 ? " review)" : " reviews)")
+        : "No reviews yet");
+      rating.append(stars, ratingText);
+
+      const description = element("p", "description", tutorial.description || "");
+      const bottom = element("div", "card-bottom");
+      const price = element("span", "price", formatPrice(tutorial));
+      const arrow = element("span", "arrow", "→");
+      arrow.setAttribute("aria-hidden", "true");
+      bottom.append(price, arrow);
+      content.append(category, title, rating, description, bottom);
+      card.append(thumbnail, content);
+      return card;
+    }
+
+    function setCategory(category) {
+      selectedCategory = categoryButtons.some(button => button.dataset.category === category)
+        ? category : "All";
+      for (const button of categoryButtons) {
+        const active = button.dataset.category === selectedCategory;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+    }
+
+    function resetFilters() {
+      setCategory("All");
+      byId("searchInput").value = "";
+      byId("sortSelect").value = "newest";
+      byId("priceFilter").value = "all";
+      renderTutorials();
+    }
+
+    function renderTutorials() {
+      byId("resetFilters").hidden = selectedCategory === "All" &&
+        byId("searchInput").value.trim() === "" &&
+        byId("priceFilter").value === "all" &&
+        byId("sortSelect").value === "newest";
+
+      if (!loaded) return;
+      const results = getFilteredTutorials();
+      const container = byId("tutorials");
+      container.replaceChildren();
+      byId("status").textContent = results.length + (results.length === 1 ? " tutorial found" : " tutorials found");
+
+      if (!results.length) {
+        const box = element("div", "empty");
+        const heading = element("h3", "", allTutorials.length ? "No matching tutorials" : "No tutorials yet");
+        const description = element("p", "", allTutorials.length
+          ? "Try another search or clear your filters."
+          : "Newly published tutorials will appear here.");
+        box.append(heading, description);
+        if (allTutorials.length) {
+          const clear = element("button", "button", "Clear filters");
+          clear.type = "button";
+          clear.addEventListener("click", resetFilters);
+          box.appendChild(clear);
+        }
+        container.appendChild(box);
+        return;
+      }
+
+      for (const tutorial of results) {
+        container.appendChild(createTutorialCard(tutorial));
+      }
+    }
+
+    for (const button of categoryButtons) {
+      button.addEventListener("click", () => {
+        setCategory(button.dataset.category);
+        renderTutorials();
+      });
+    }
+    byId("searchInput").addEventListener("input", renderTutorials);
+    byId("sortSelect").addEventListener("change", renderTutorials);
+    byId("priceFilter").addEventListener("change", renderTutorials);
+    byId("resetFilters").addEventListener("click", resetFilters);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has("search")) byId("searchInput").value = urlParams.get("search");
+    setCategory(urlParams.get("category") || "All");
+
+    loadTutorials();
+  </script>
 </body>
 </html>
