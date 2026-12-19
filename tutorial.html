@@ -725,18 +725,31 @@ async function setupReviewForm() {
 
     if (tutorial.creator_id === user.id) return;
 
-    if (Number(tutorial.price) !== 0) {
+    const { data: libraryEntry, error: libraryError } =
+        await client
+            .from("learning_library")
+            .select("tutorial_id")
+            .eq("user_id", user.id)
+            .eq("tutorial_id", tutorialId)
+            .maybeSingle();
 
-        const { data: purchase, error: purchaseError } =
-            await client
-                .from("purchases")
-                .select("id")
-                .eq("user_id", user.id)
-                .eq("tutorial_id", tutorialId)
-                .maybeSingle();
+    if (libraryError) {
+        console.error(libraryError);
 
-        if (purchaseError || !purchase) return;
+        document.getElementById("reviewMessage").textContent =
+            "Unable to verify your access.";
 
+        return;
+    }
+
+    if (!libraryEntry) {
+
+        document.getElementById("reviewMessage").textContent =
+            Number(tutorial.price) === 0
+                ? "Start watching this tutorial before leaving a review."
+                : "Purchase this tutorial to leave a review.";
+
+        return;
     }
 
     const form = document.getElementById("reviewForm");
@@ -927,9 +940,8 @@ async function setupReviewForm() {
         message.textContent = "Review submitted successfully!";
         message.style.color = "green";
 
-        form.hidden = true;
-
         await loadReviews();
+        await setupReviewForm();
 
     };
 
