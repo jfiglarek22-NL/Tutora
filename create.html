@@ -1,199 +1,419 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Create Tutorial | Tutora</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Tutorial | Tutora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --ink: #101a32;
+      --muted: #64748b;
+      --accent: #536dfe;
+      --accent-dark: #4052d6;
+      --paper: #f7f8fc;
+      --border: #e5e9f1;
+      --width: 1200px;
+    }
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, p { margin: 0; }
+    input, textarea, select, button { font: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #8e9fff; outline-offset: 4px; }
 
-<style>
-* {
-  box-sizing: border-box;
-}
+    .wrap { width: min(var(--width), calc(100% - 64px)); margin-inline: auto; }
+    header { background: white; border-bottom: 1px solid var(--border); }
+    .header-inner {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .logo {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -1.9px;
+      line-height: 1;
+    }
+    .logo span { color: var(--accent); }
+    nav, .footer-links { display: flex; align-items: center; gap: 27px; flex-wrap: wrap; }
+    nav a, .footer-links a { color: #475569; font-size: 14px; font-weight: 600; }
+    nav a:hover, .footer-links a:hover { color: var(--accent-dark); }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--accent);
+      color: white;
+      border: 0;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 14px 21px;
+      transition: background .2s, transform .2s;
+    }
+    .button:hover { background: var(--accent-dark); color: white; transform: translateY(-2px); }
+    button:disabled { opacity: .6; cursor: not-allowed; transform: none !important; }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f4f6fa;
-  color: #111a30;
-}
+    main { flex: 1; padding-block: 34px 65px; }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 23px;
+    }
+    .back:hover { color: var(--accent-dark); }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      min-height: 215px;
+      background: radial-gradient(ellipse at 87% 45%, #3248b7, #1c2b61 34%, transparent 65%),
+                  linear-gradient(125deg, #101a32 10%, #152449 100%);
+      padding: 37px 43px;
+      border-radius: 24px;
+      color: white;
+      margin-bottom: 28px;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 70%; }
+    h1 { font-size: clamp(32px, 4.5vw, 48px); line-height: 1.15; font-weight: 800; letter-spacing: -.05em; }
+    h1 span { color: #a7b5ff; }
+    .subtitle { color: #d3dbef; font-size: 15px; line-height: 1.7; margin-top: 12px; }
+    .hero-art {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 35%;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    .orbit {
+      position: absolute;
+      width: 78%;
+      max-width: 280px;
+      aspect-ratio: 1;
+      border: 1px solid #b5c3ff30;
+      border-radius: 50%;
+    }
+    .orbit.small { width: 58%; max-width: 220px; }
+    .visual-card {
+      display: grid;
+      place-items: center;
+      width: 54%;
+      max-width: 175px;
+      aspect-ratio: 1.35;
+      border: 1px solid #b5c3ff80;
+      border-radius: 20px;
+      background: linear-gradient(140deg, #94a4ff99, #4a63ee55);
+      box-shadow: 0 25px 45px #080f3766, inset 0 1px 0 #ffffff66;
+      transform: rotate(-9deg);
+    }
+    .visual-card span {
+      display: grid;
+      place-items: center;
+      width: 59px;
+      height: 59px;
+      border-radius: 50%;
+      background: #f5f7ff;
+      color: var(--accent);
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 700;
+    }
 
-header {
-  background: white;
-  padding: 22px 40px;
-  border-bottom: 1px solid #e5e7eb;
-}
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 23px;
+      align-items: start;
+    }
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      min-width: 0;
+    }
+    .card h2 { font-size: 22px; font-weight: 800; letter-spacing: -.035em; margin-bottom: 23px; }
+    .field { margin-bottom: 22px; min-width: 0; }
+    .field:last-child { margin-bottom: 0; }
+    .field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: 16px; }
+    .field-row .field { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+    input, textarea, select {
+      width: 100%;
+      min-width: 0;
+      display: block;
+      background: #fbfcfe;
+      color: var(--ink);
+      border: 1px solid #dce1ea;
+      border-radius: 10px;
+      font-size: 16px;
+      padding: 13px 14px;
+      transition: border .2s;
+    }
+    input::placeholder, textarea::placeholder { color: #78859b; font-size: 14px; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); outline: 2px solid #a7b5ff; outline-offset: 1px; }
+    textarea { min-height: 190px; resize: vertical; line-height: 1.7; }
+    .hint { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .media-field + .media-field { margin-top: 23px; padding-top: 23px; border-top: 1px solid var(--border); }
+    .file-box {
+      padding: 17px;
+      border: 1px dashed #c3cced;
+      border-radius: 13px;
+      background: #f8f9ff;
+    }
+    .file-box input[type="file"] {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      font-size: 13px;
+      padding: 0;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .file-box input::file-selector-button {
+      border: 1px solid #dce3ff;
+      background: white;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-right: 8px;
+      cursor: pointer;
+    }
+    .file-box input::file-selector-button:hover { background: #e9edff; }
+    .media-symbol {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      background: #e9edff;
+      color: var(--accent-dark);
+      border-radius: 11px;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 13px;
+    }
+    .preview-area { margin-top: 15px; }
+    .preview-area:has(img[hidden]) { display: none; }
+    #thumbnailPreview {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #eef0f7;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .save-panel {
+      margin-top: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .draft-note { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .draft-note strong { color: var(--ink); font-size: 14px; font-weight: 800; display: block; margin-bottom: 3px; }
+    .save-panel .button { min-width: 170px; }
+    .status-area:empty { display: none; }
+    #uploadProgress {
+      display: block;
+      width: 100%;
+      height: 10px;
+      border: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      appearance: none;
+      accent-color: var(--accent);
+      background: #e5e9f1;
+      margin-top: 20px;
+    }
+    #uploadProgress::-webkit-progress-bar { background: #e5e9f1; }
+    #uploadProgress::-webkit-progress-value { background: var(--accent); border-radius: 10px; }
+    #uploadProgress::-moz-progress-bar { background: var(--accent); border-radius: 10px; }
+    #uploadStatus, #message { font-size: 13px; color: var(--muted); line-height: 1.65; overflow-wrap: anywhere; }
+    #uploadStatus:not(:empty), #message:not(:empty) { margin-top: 11px; }
+    footer { background: white; border-top: 1px solid var(--border); }
+    .footer-inner { min-height: 108px; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; padding-block: 25px; }
+    .copyright { font-size: 12px; color: var(--muted); }
 
-.logo {
-  font-size: 26px;
-  font-weight: 900;
-  color: #111a30;
-  text-decoration: none;
-}
-
-.logo span {
-  color: #536dfe;
-}
-
-.container {
-  max-width: 750px;
-  margin: 40px auto;
-  padding: 35px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 5px 25px #00000008;
-}
-
-h1 {
-  margin-top: 0;
-}
-
-.subtitle {
-  color: #64748b;
-  margin-bottom: 30px;
-}
-
-label {
-  display: block;
-  font-weight: bold;
-  font-size: 14px;
-  margin-bottom: 8px;
-}
-
-input, textarea, select {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #dce1e8;
-  border-radius: 8px;
-  font: inherit;
-  margin-bottom: 22px;
-}
-
-textarea {
-  min-height: 140px;
-  resize: vertical;
-}
-
-input:focus, textarea:focus, select:focus {
-  outline: 2px solid #536dfe;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  background: #536dfe;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #4057db;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.back {
-  display: block;
-  margin-top: 20px;
-  text-align: center;
-  color: #64748b;
-  text-decoration: none;
-}
-
-#message {
-  margin-top: 15px;
-  text-align: center;
-}
-
-@media (max-width: 800px) {
-  .container {
-    margin: 20px;
-    padding: 22px;
-  }
-}
-</style>
+    @media (max-width: 850px) {
+      .form-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .hero { padding: 30px; min-height: 0; }
+      .hero-art { opacity: .7; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 36px); }
+      .header-inner { flex-wrap: wrap; min-height: auto; padding-block: 19px; gap: 15px; }
+      nav { gap: 14px; }
+      nav a { font-size: 13px; }
+      nav .button { padding: 10px 14px; font-size: 12px; }
+      main { padding-block: 24px 48px; }
+      .hero { padding: 28px 23px; border-radius: 20px; margin-bottom: 19px; }
+      .hero-content { max-width: 100%; }
+      .hero-art { display: none; }
+      .card { padding: 22px; }
+      .subtitle { font-size: 14px; }
+      .save-panel { margin-top: 18px; }
+    }
+    @media (max-width: 420px) {
+      .wrap { width: calc(100% - 28px); }
+      nav { width: 100%; justify-content: space-between; }
+      .field-row { grid-template-columns: 1fr; }
+      .save-panel .button { width: 100%; }
+      .card { padding: 19px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
 </head>
-
 <body>
+  <header>
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html" aria-label="Tutora home">Tutora<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="explore.html">Explore</a>
+        <a href="my-tutorials.html">My tutorials</a>
+        <a class="button" href="dashboard.html">Dashboard <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
 
-<header>
-  <a class="logo" href="dashboard.html">
-    Tutora<span>.</span>
-  </a>
-</header>
+  <main class="wrap">
+    <a class="back" href="dashboard.html"><span aria-hidden="true">←</span> Back to dashboard</a>
 
-<div class="container">
+    <section class="hero" aria-labelledby="createHeading">
+      <div class="hero-content">
+        <h1 id="createHeading">Create a <span>tutorial.</span></h1>
+        <p class="subtitle">Share your knowledge and help others learn.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="orbit"></span><span class="orbit small"></span>
+        <div class="visual-card"><span>＋</span></div>
+      </div>
+    </section>
 
-  <h1>Create a tutorial</h1>
-  <p class="subtitle">
-    Share your knowledge with the world.
-  </p>
+    <form id="tutorialForm">
+      <div class="form-grid">
+        <section class="card" aria-labelledby="detailsHeading">
+          <h2 id="detailsHeading">Tutorial details</h2>
 
-  <form id="tutorialForm">
+          <div class="field">
+            <label for="title">Tutorial title</label>
+            <input id="title" type="text" placeholder="Learn Photoshop from scratch" maxlength="150" required>
+          </div>
 
-    <label for="title">Tutorial title</label>
-    <input id="title" type="text"
-      placeholder="Learn Photoshop from scratch"
-      maxlength="150" required>
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" placeholder="What will students learn?" maxlength="5000" required></textarea>
+          </div>
 
-    <label for="description">Description</label>
-    <textarea id="description"
-      placeholder="What will students learn?"
-      maxlength="5000" required></textarea>
+          <div class="field-row">
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category" required>
+                <option value="">Select a category</option>
+                <option>Technology</option>
+                <option>Design</option>
+                <option>Business</option>
+                <option>Creative</option>
+                <option>Music</option>
+                <option>Gaming</option>
+                <option>Education</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="price">Price (€)</label>
+              <input id="price" type="number" min="0" max="99999999.99" step="0.01" value="0" aria-describedby="priceHint" required>
+              <p class="hint" id="priceHint">Enter 0 for a free tutorial.</p>
+            </div>
+          </div>
+        </section>
 
-    <label for="category">Category</label>
-    <select id="category" required>
-      <option value="">Select a category</option>
-      <option>Technology</option>
-      <option>Design</option>
-      <option>Business</option>
-      <option>Creative</option>
-      <option>Music</option>
-      <option>Gaming</option>
-      <option>Education</option>
-      <option>Other</option>
-    </select>
+        <section class="card" aria-labelledby="mediaHeading">
+          <h2 id="mediaHeading">Tutorial media</h2>
 
-    <label for="price">Price (€)</label>
-    <input id="price" type="number"
-      min="0" max="99999999.99"
-      step="0.01" value="0" required>
-<label for="thumbnail">Tutorial thumbnail</label>
-<input id="thumbnail" type="file"
-  accept="image/jpeg,image/png,image/webp">
+          <div class="media-field">
+            <label for="thumbnail">Tutorial thumbnail</label>
+            <div class="file-box">
+              <span class="media-symbol" aria-hidden="true">▧</span>
+              <input id="thumbnail" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="thumbnailHint">
+              <p class="hint" id="thumbnailHint">JPEG, PNG or WEBP · Maximum 5 MB</p>
+            </div>
+            <div class="preview-area">
+              <img id="thumbnailPreview" alt="Selected tutorial thumbnail preview" hidden>
+            </div>
+          </div>
 
-<img id="thumbnailPreview" hidden
-  style="width:100%; border-radius:12px; margin-bottom:20px;">
+          <div class="media-field">
+            <label for="video">Tutorial video (MP4)</label>
+            <div class="file-box">
+              <span class="media-symbol" aria-hidden="true">▷</span>
+              <input id="video" type="file" accept="video/mp4" aria-describedby="videoHint">
+              <p class="hint" id="videoHint">MP4 · Maximum 50 MB</p>
+            </div>
+          </div>
+        </section>
+      </div>
 
-<label for="video">Tutorial video (MP4)</label>
-<input id="video" type="file" accept="video/mp4">
+      <section class="card save-panel">
+        <div class="draft-note">
+          <strong>Save as draft</strong>
+          Your tutorial will remain unpublished until you publish it.
+        </div>
+        <button id="submitButton" class="button" type="submit" disabled>Save tutorial</button>
+      </section>
 
-<progress id="uploadProgress" max="100" value="0"
-  style="width:100%; margin-bottom:20px;" hidden>
-</progress>
+      <progress id="uploadProgress" max="100" value="0" aria-label="Upload progress" hidden></progress>
+      <p id="uploadStatus" role="status"></p>
+    </form>
 
-<p id="uploadStatus" role="status"></p>
-    <button id="submitButton" type="submit" disabled>
-      Save tutorial
-    </button>
+    <p id="message" role="status"></p>
+  </main>
 
-  </form>
-
-  <p id="message" role="status"></p>
-
-  <a class="back" href="dashboard.html">
-    ← Back to dashboard
-  </a>
-
-</div>
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="logo" href="index.html" aria-label="Tutora home">Tutora<span>.</span></a>
+      <div class="footer-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="my-tutorials.html">My tutorials</a>
+      </div>
+      <p class="copyright">© 2026 Tutora.</p>
+    </div>
+  </footer>
 
 <script>
 
@@ -398,6 +618,5 @@ form.addEventListener("submit", async (event) => {
 checkUser();
 
 </script>
-
 </body>
 </html>
