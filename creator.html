@@ -1,314 +1,348 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Creator | Tutora</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f3f5f9;
-    color: #111827;
-}
-
-header {
-    background: white;
-    padding: 20px 6%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.logo {
-    font-size: 26px;
-    font-weight: 800;
-    color: #111827;
-    text-decoration: none;
-}
-
-.logo span {
-    color: #5361f5;
-}
-
-nav {
-    display: flex;
-    gap: 25px;
-}
-
-nav a {
-    text-decoration: none;
-    color: #334155;
-    font-size: 14px;
-}
-
-nav a:hover {
-    color: #5361f5;
-}
-
-.hero {
-    background: #111b2e;
-    color: white;
-    text-align: center;
-    padding: 55px 20px;
-}
-
-.avatar {
-    width: 95px;
-    height: 95px;
-    border-radius: 50%;
-    background: #5361f5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 40px;
-    font-weight: bold;
-    margin: 0 auto 20px;
-}
-
-.hero h1 {
-    margin: 10px 0;
-    overflow-wrap: anywhere;
-}
-
-.hero p {
-    color: #cbd5e1;
-    max-width: 600px;
-    margin: 15px auto;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.creator-label {
-    font-size: 13px;
-    color: #a5b4fc;
-}
-
-.container {
-    max-width: 1150px;
-    margin: auto;
-    padding: 35px 20px;
-}
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    margin-bottom: 35px;
-}
-
-.stat {
-    background: white;
-    padding: 22px;
-    border-radius: 12px;
-    text-align: center;
-    border: 1px solid #e5e7eb;
-}
-
-.stat h2 {
-    margin: 0 0 8px;
-}
-
-.stat p {
-    color: #64748b;
-    font-size: 14px;
-    margin: 0;
-}
-
-#tutorials {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 22px;
-}
-
-.card {
-    background: white;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid #e5e7eb;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px #00000012;
-}
-
-.thumbnail {
-    height: 160px;
-    background: #111b2e;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 40px;
-}
-
-.thumbnail img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.content {
-    padding: 18px;
-}
-
-.category {
-    color: #5361f5;
-    font-size: 12px;
-    text-transform: uppercase;
-}
-
-.content h3 {
-    margin: 10px 0;
-    font-size: 17px;
-    overflow-wrap: anywhere;
-}
-
-.description {
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.price {
-    font-size: 19px;
-    font-weight: bold;
-    margin-top: 15px;
-}
-
-.rating {
-    color: #f5b301;
-    margin: 10px 0;
-    font-size: 17px;
-}
-
-.rating span {
-    color: #64748b;
-    font-size: 12px;
-}
-
-#status {
-    color: #64748b;
-    font-size: 14px;
-}
-
-footer {
-    text-align: center;
-    padding: 30px;
-    color: #64748b;
-    font-size: 13px;
-}
-
-@media (max-width: 600px) {
-
-    header {
-        padding: 18px;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator | Tutora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --ink: #101a32;
+      --muted: #64748b;
+      --accent: #536dfe;
+      --accent-dark: #4052d6;
+      --paper: #f7f8fc;
+      --border: #e5e9f1;
+      --width: 1200px;
     }
-
-    nav {
-        gap: 12px;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
     }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p { margin: 0; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #8e9fff; outline-offset: 4px; }
+    .wrap { width: min(var(--width), calc(100% - 64px)); margin-inline: auto; }
+    header { background: white; border-bottom: 1px solid var(--border); }
+    .header-inner {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+    }
+    .logo { font-size: 30px; font-weight: 800; letter-spacing: -1.9px; line-height: 1; }
+    .logo span { color: var(--accent); }
+    nav, .footer-links { display: flex; align-items: center; gap: 27px; flex-wrap: wrap; }
+    nav a, .footer-links a { color: #475569; font-size: 14px; font-weight: 600; }
+    nav a:hover, .footer-links a:hover { color: var(--accent-dark); }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--accent);
+      color: white;
+      border-radius: 11px;
+      padding: 14px 21px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background .2s, transform .2s;
+    }
+    .button:hover { color: white; background: var(--accent-dark); transform: translateY(-2px); }
+
+    main { flex: 1; padding-block: 34px 72px; }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    .back:hover { color: var(--accent-dark); }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      min-height: 260px;
+      padding: 45px;
+      border-radius: 26px;
+      color: white;
+      background: radial-gradient(ellipse at 87% 45%, #3248b7, #1c2b61 34%, transparent 65%),
+                  linear-gradient(125deg, #101a32 10%, #152449 100%);
+    }
+    .hero::after, .hero::before {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -95px;
+      width: 410px;
+      aspect-ratio: 1;
+      border: 1px solid #b5c3ff30;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .hero::after { width: 320px; right: -35px; top: -50px; }
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 114px;
+      height: 114px;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, #9badff, #536dfe);
+      color: white;
+      border: 3px solid #ffffff90;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 48px;
+      box-shadow: 0 15px 40px #09164066;
+      overflow: hidden;
+    }
+    .profile-info { min-width: 0; flex: 1; }
+    .creator-label {
+      color: #a7b5ff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .hero h1 {
+      font-size: clamp(29px, 4vw, 46px);
+      letter-spacing: -.05em;
+      line-height: 1.17;
+      font-weight: 800;
+      margin-top: 9px;
+      overflow-wrap: anywhere;
+    }
+    .hero p {
+      max-width: 740px;
+      color: #d3dbef;
+      font-size: 15px;
+      line-height: 1.75;
+      margin-top: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .hero p:empty { display: none; }
 
     .stats {
-        gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 24px 0 43px;
     }
-
     .stat {
-        padding: 15px 5px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 23px;
     }
-
-    .stat h2 {
-        font-size: 20px;
+    .stat-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: var(--tint);
+      color: var(--tone);
+      font-size: 23px;
+      font-weight: 800;
     }
+    .stat-tutorials { --tone: #4657d3; --tint: #e9edff; }
+    .stat-rating { --tone: #b76a31; --tint: #fff0e3; }
+    .stat-reviews { --tone: #864dc4; --tint: #f1e8ff; }
+    .stat-content { min-width: 0; }
+    .stat h2 { font-size: 29px; font-weight: 800; letter-spacing: -.04em; overflow-wrap: anywhere; }
+    .stat p { color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.5; margin-top: 4px; }
 
-    .stat p {
-        font-size: 11px;
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 23px;
     }
-
-    #tutorials {
-        grid-template-columns: 1fr;
+    .section-heading h2 { font-size: clamp(25px, 3vw, 34px); font-weight: 800; letter-spacing: -.04em; }
+    #status { color: var(--muted); font-size: 14px; line-height: 1.6; }
+    #tutorials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: white;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: transform .2s, border .2s, box-shadow .2s;
     }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #b7c1ff;
+      box-shadow: 0 14px 32px #2837710d;
+    }
+    .thumbnail {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 75% 15%, #ffffff80, transparent 70%), var(--tint, #e9edff);
+      color: var(--tone, #5264da);
+      font-size: 45px;
+      font-weight: 800;
+    }
+    .thumbnail img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+    .technology { --tone: #4657d3; --tint: #e9edff; }
+    .design { --tone: #864dc4; --tint: #f1e8ff; }
+    .business { --tone: #247b62; --tint: #e2f5ee; }
+    .creative { --tone: #b76a31; --tint: #fff0e3; }
+    .content { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 22px; }
+    .category { font-size: 11px; color: var(--tone, var(--accent-dark)); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .content h3 { font-size: 19px; letter-spacing: -.025em; font-weight: 800; line-height: 1.4; margin: 10px 0 8px; overflow-wrap: anywhere; }
+    .description {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      margin-bottom: 19px;
+    }
+    .rating { color: #ad6b0d; font-size: 15px; letter-spacing: 1px; line-height: 1.5; margin: 0 0 12px; }
+    .rating span { color: var(--muted); font-size: 12px; letter-spacing: 0; }
+    .price {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .price::after { content: "→"; color: var(--accent-dark); font-size: 22px; line-height: 1; transition: transform .2s; }
+    .card:hover .price::after { transform: translateX(4px); }
+    footer { background: white; border-top: 1px solid var(--border); }
+    .footer-inner { min-height: 108px; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; padding-block: 25px; }
+    .copyright { font-size: 12px; color: var(--muted); }
 
-}
-
-</style>
+    @media (max-width: 900px) {
+      .hero { padding: 35px; }
+      #tutorials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat { gap: 12px; padding: 18px; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 36px); }
+      .header-inner { flex-wrap: wrap; gap: 15px; min-height: auto; padding-block: 19px; }
+      nav { gap: 14px; }
+      nav a { font-size: 13px; }
+      nav .button { padding: 10px 14px; font-size: 12px; }
+      main { padding-block: 24px 48px; }
+      .hero { align-items: flex-start; flex-direction: column; padding: 28px; gap: 18px; border-radius: 20px; min-height: 0; }
+      .avatar { width: 82px; height: 82px; font-size: 35px; }
+      .hero p { font-size: 14px; }
+      .stats { gap: 10px; margin: 18px 0 32px; }
+      .stat { display: block; padding: 14px 11px; }
+      .stat-icon { width: 33px; height: 33px; border-radius: 9px; font-size: 18px; margin-bottom: 12px; }
+      .stat h2 { font-size: 22px; }
+      .stat p { font-size: 11px; }
+      #tutorials { gap: 14px; }
+    }
+    @media (max-width: 480px) {
+      .wrap { width: calc(100% - 28px); }
+      nav { width: 100%; justify-content: space-between; }
+      .hero { padding: 24px; }
+      #tutorials { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
 </head>
-
 <body>
+  <header>
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html" aria-label="Tutora home">Tutora<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explore</a>
+        <a class="button" href="dashboard.html">Dashboard <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
 
-<header>
+  <main class="wrap">
+    <a class="back" href="explore.html"><span aria-hidden="true">←</span> Back to tutorials</a>
 
-    <a class="logo" href="index.html">
-        Tutora<span>.</span>
-    </a>
+    <section class="hero" aria-labelledby="username">
+      <div class="avatar" id="avatar" aria-hidden="true">?</div>
+      <div class="profile-info">
+        <div class="creator-label">Creator on Tutora</div>
+        <h1 id="username">Loading creator…</h1>
+        <p id="bio"></p>
+      </div>
+    </section>
 
-    <nav>
+    <div class="stats">
+      <div class="stat stat-tutorials">
+        <span class="stat-icon" aria-hidden="true">▷</span>
+        <div class="stat-content"><h2 id="tutorialCount">0</h2><p>Tutorials</p></div>
+      </div>
+      <div class="stat stat-rating">
+        <span class="stat-icon" aria-hidden="true">★</span>
+        <div class="stat-content"><h2 id="averageRating">—</h2><p>Average rating</p></div>
+      </div>
+      <div class="stat stat-reviews">
+        <span class="stat-icon" aria-hidden="true">▤</span>
+        <div class="stat-content"><h2 id="reviewCount">0</h2><p>Reviews</p></div>
+      </div>
+    </div>
+
+    <section aria-labelledby="publishedHeading">
+      <div class="section-heading">
+        <h2 id="publishedHeading">Published tutorials</h2>
+        <p id="status" role="status">Loading tutorials…</p>
+      </div>
+      <div id="tutorials"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="logo" href="index.html" aria-label="Tutora home">Tutora<span>.</span></a>
+      <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="explore.html">Explore</a>
         <a href="dashboard.html">Dashboard</a>
-    </nav>
-
-</header>
-
-<section class="hero">
-
-    <div class="avatar" id="avatar">?</div>
-
-    <h1 id="username">Loading creator...</h1>
-
-    <p id="bio"></p>
-
-    <div class="creator-label">
-        Creator on Tutora
+      </div>
+      <p class="copyright">© 2026 Tutora.</p>
     </div>
-
-</section>
-
-<main class="container">
-
-    <div class="stats">
-
-        <div class="stat">
-            <h2 id="tutorialCount">0</h2>
-            <p>Tutorials</p>
-        </div>
-
-        <div class="stat">
-            <h2 id="averageRating">—</h2>
-            <p>Average rating</p>
-        </div>
-
-        <div class="stat">
-            <h2 id="reviewCount">0</h2>
-            <p>Reviews</p>
-        </div>
-
-    </div>
-
-    <h2>Published tutorials</h2>
-
-    <p id="status">Loading tutorials...</p>
-
-    <div id="tutorials"></div>
-
-</main>
-
-<footer>
-    © 2026 Tutora. Learn. Create. Share.
-</footer>
+  </footer>
 
 <script>
 
@@ -324,10 +358,10 @@ const params = new URLSearchParams(window.location.search);
 const creatorId = params.get("id");
 
 const icons = {
-    Technology: "💻",
-    Design: "🎨",
-    Business: "📈",
-    Creative: "🎬"
+    Technology: "</>",
+    Design: "✳",
+    Business: "↗",
+    Creative: "▷"
 };
 
 async function loadCreator() {
@@ -426,7 +460,9 @@ async function loadTutorials() {
     tutorials.forEach(tutorial => {
 
         const card = document.createElement("article");
-        card.className = "card";
+        const theme = ["Technology", "Design", "Business", "Creative"].includes(tutorial.category)
+            ? tutorial.category.toLowerCase() : "technology";
+        card.className = "card " + theme;
         card.tabIndex = 0;
         card.setAttribute("role", "link");
 
@@ -434,7 +470,7 @@ async function loadTutorials() {
         thumbnail.className = "thumbnail";
 
         thumbnail.textContent =
-            icons[tutorial.category] || "📚";
+            icons[tutorial.category] || "▷";
 
         if (tutorial.thumbnail_url) {
 
@@ -450,12 +486,12 @@ async function loadTutorials() {
                     const img = document.createElement("img");
 
                     img.alt = tutorial.title;
-                    img.loading = "eager";
+                    img.loading = "lazy";
                     img.referrerPolicy = "no-referrer";
 
                     img.onerror = () => {
     thumbnail.textContent =
-        icons[tutorial.category] || "📚";
+        icons[tutorial.category] || "▷";
 };
 
 thumbnail.replaceChildren(img);
@@ -562,6 +598,5 @@ loadCreator().catch(error => {
 });
 
 </script>
-
 </body>
 </html>
