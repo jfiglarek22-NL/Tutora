@@ -1,516 +1,408 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tutora - Checkout</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --ink: #101a32;
+    --muted: #64748b;
+    --accent: #536dfe;
+    --accent-dark: #4052d6;
+    --paper: #f7f8fc;
+    --border: #e5e9f1;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f5f7fb;
-    color: #101a32;
-}
-
-header {
-    height: 75px;
-    background: white;
-    border-bottom: 1px solid #e5e7eb;
+    min-height: 100vh;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 30px;
+    flex-direction: column;
+    font-family: "Plus Jakarta Sans", Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
 }
 
-.logo {
-    font-size: 28px;
-    font-weight: 800;
-    color: #101a32;
+[hidden] {
+    display: none !important;
+}
+
+a {
     text-decoration: none;
 }
 
+:focus-visible {
+    outline: 3px solid #8e9fff;
+    outline-offset: 4px;
+}
+
+header {
+    min-height: 84px;
+    padding: 16px max(32px, calc((100% - 1200px) / 2));
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1.9px;
+    line-height: 1;
+    color: var(--ink);
+}
+
 .logo span {
-    color: #536dfe;
+    color: var(--accent);
 }
 
 .secure {
-    color: #64748b;
-    font-size: 14px;
+    color: #4052b6;
+    background: #eef1ff;
+    border: 1px solid #dfe5ff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
 }
 
 .container {
-    max-width: 650px;
-    margin: 45px auto;
-    padding: 0 20px;
+    width: min(1050px, calc(100% - 64px));
+    flex: 1;
+    margin: 36px auto 72px;
 }
 
 h1 {
-    font-size: 32px;
-    margin-bottom: 8px;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -.05em;
+    line-height: 1.15;
+    margin: 0;
+    padding: 36px 36px 12px;
+    color: white;
+    background: linear-gradient(110deg, #101a32, #1d2e68);
+    border-radius: 24px 24px 0 0;
 }
 
 .subtitle {
-    color: #64748b;
-    margin-bottom: 25px;
+    color: #d3dbef;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 0 0 24px;
+    padding: 0 36px 34px;
+    background: linear-gradient(110deg, #101a32, #1d2e68);
+    border-radius: 0 0 24px 24px;
+}
+
+.notice {
+    background: #eef1ff;
+    border: 1px solid #dfe5ff;
+    color: #3547ba;
+    padding: 15px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 26px;
+}
+
+#checkoutContent {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 18px 24px;
+    align-content: start;
+    align-items: start;
 }
 
 .card {
     background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 25px;
-    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    min-width: 0;
+    box-shadow: 0 4px 20px #101a3205;
+}
+
+#checkoutContent > .card:first-child {
+    grid-column: 1;
+    grid-row: 1 / 4;
+}
+
+#checkoutContent > .card:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
 }
 
 h2 {
-    margin-top: 0;
     font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    margin: 0 0 24px;
+    line-height: 1.3;
 }
 
 .product {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 16px;
-    margin: 25px 0;
+    margin: 24px 0;
 }
 
 .thumbnail {
-    width: 100px;
-    height: 70px;
+    width: 104px;
+    height: 75px;
+    flex-shrink: 0;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 11px;
     background: #eef2ff;
 }
 
 .product-info {
     flex: 1;
+    min-width: 110px;
     overflow-wrap: anywhere;
 }
 
 .product-info h3 {
-    font-size: 17px;
-    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin: 0 0 6px;
 }
 
 .product-info p {
-    color: #64748b;
-    font-size: 13px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
     margin: 0;
 }
 
 .price {
-    font-weight: bold;
+    font-weight: 800;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
 .line {
-    border-top: 1px solid #e5e7eb;
-    margin: 20px 0;
+    border-top: 1px solid var(--border);
+    margin: 22px 0;
 }
 
 .summary-row {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    margin: 15px 0;
+    gap: 16px;
+    margin: 18px 0;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.summary-row > :last-child {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .total {
-    font-size: 23px;
-    font-weight: bold;
+    padding: 18px;
+    margin: 0;
+    background: #f0f3ff;
+    border: 1px solid #e3e8ff;
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+}
+
+.total > :last-child {
+    color: var(--accent-dark);
+    font-weight: 800;
 }
 
 .payment-method {
-    border: 2px solid #536dfe;
-    background: #f5f7ff;
-    border-radius: 10px;
-    padding: 18px;
+    border: 1px solid #cbd4ff;
+    background: #f7f8ff;
+    border-radius: 13px;
+    padding: 20px;
+    overflow-wrap: anywhere;
 }
 
-.notice {
-    background: #eef2ff;
-    color: #4058df;
-    padding: 15px;
-    border-radius: 8px;
+.payment-method strong {
+    display: block;
     font-size: 14px;
-    margin-bottom: 20px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.payment-method p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 12px 0 16px;
+}
+
+.payment-method small {
+    display: block;
+    border-top: 1px solid #dfe5f5;
+    padding-top: 12px;
+    color: #4052b6;
+    font-size: 12px;
+    line-height: 1.6;
+    font-weight: 600;
 }
 
 button {
     width: 100%;
-    padding: 17px;
-    background: #536dfe;
+    padding: 17px 20px;
+    background: var(--accent);
     color: white;
     border: none;
-    border-radius: 9px;
-    font-size: 16px;
-    font-weight: bold;
+    border-radius: 12px;
+    font: 700 14px/1.5 "Plus Jakarta Sans", Arial, sans-serif;
     cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: background .2s, transform .2s;
 }
 
-button:hover {
-    background: #4058df;
+#purchaseButton {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+button:hover:not(:disabled) {
+    background: var(--accent-dark);
+    transform: translateY(-2px);
 }
 
 button:disabled {
-    opacity: 0.6;
+    opacity: .6;
     cursor: not-allowed;
 }
 
 .back {
+    grid-column: 2;
+    grid-row: 3;
     display: block;
     text-align: center;
-    color: #536dfe;
-    text-decoration: none;
-    margin-top: 20px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 0;
+}
+
+.back:hover {
+    color: var(--accent-dark);
+}
+
+#loading {
+    padding: 26px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 14px;
 }
 
 #message {
     font-size: 14px;
     text-align: center;
     overflow-wrap: anywhere;
+    line-height: 1.6;
+    margin-top: 22px;
+}
+
+#message:empty {
+    display: none;
+}
+
+#message:not(:empty) {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: white;
 }
 
 footer {
+    margin-top: auto;
     text-align: center;
-    color: #64748b;
-    font-size: 13px;
-    padding: 30px;
+    color: var(--muted);
+    background: white;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    padding: 30px 20px;
+}
+
+@media (max-width: 820px) {
+    .container {
+        width: min(610px, calc(100% - 40px));
+    }
+    #checkoutContent {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    #checkoutContent > .card:first-child,
+    #checkoutContent > .card:nth-child(2),
+    #purchaseButton,
+    .back {
+        grid-column: 1;
+        grid-row: auto;
+    }
 }
 
 @media (max-width: 500px) {
-
     header {
-        padding: 0 15px;
+        min-height: 74px;
+        padding: 12px 16px;
     }
-
+    .logo {
+        font-size: 28px;
+    }
+    .secure {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
     .container {
-        margin-top: 25px;
+        width: calc(100% - 32px);
+        margin: 24px auto 44px;
     }
-
+    h1 {
+        padding: 28px 22px 10px;
+    }
+    .subtitle {
+        padding: 0 22px 25px;
+    }
     .card {
-        padding: 18px;
+        padding: 20px;
     }
-
     .thumbnail {
-        width: 75px;
-        height: 55px;
+        width: 76px;
+        height: 58px;
+    }
+    .product {
+        gap: 12px;
+    }
+    .total {
+        font-size: 19px;
+        padding: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
     }
 }
 </style>
-</head>
-
-<body>
-
-<header>
-
-    <a class="logo" href="dashboard.html">
-        Tutora<span>.</span>
-    </a>
-
-    <span class="secure">
-        🔒 Test checkout
-    </span>
-
-</header>
-
-<main class="container">
-
-    <h1>Checkout</h1>
-
-    <p class="subtitle">
-        Complete your purchase and start learning.
-    </p>
-
-    <div class="notice">
-        Test mode — no real money will be charged.
-    </div>
-
-    <p id="loading">Loading checkout...</p>
-
-    <div id="checkoutContent" hidden>
-
-        <div class="card">
-
-            <h2>Order summary</h2>
-
-            <div class="product">
-
-                <img id="thumbnail"
-                     class="thumbnail"
-                     alt="Tutorial thumbnail"
-                     hidden>
-
-                <div class="product-info">
-
-                    <h3 id="tutorialTitle"></h3>
-
-                    <p>Full tutorial access</p>
-
-                </div>
-
-                <span class="price"
-                      id="tutorialPrice"></span>
-
-            </div>
-
-            <div class="line"></div>
-
-            <div class="summary-row">
-                <span>Subtotal</span>
-                <span id="subtotal"></span>
-            </div>
-
-            <div class="line"></div>
-
-            <div class="summary-row total">
-                <span>Total</span>
-                <span id="totalPrice"></span>
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h2>Payment method</h2>
-
-            <div class="payment-method">
-
-    <strong>🔒 Secure payment with Stripe</strong>
-
-    <p>
-        Pay using the available payment methods
-        on Stripe's secure checkout page.
-    </p>
-
-    <small>
-        Test mode — no real money will be charged.
-    </small>
-
-</div>
-
-        </div>
-
-        <button id="purchaseButton" disabled>
-            Complete test purchase
-        </button>
-
-        <a id="backLink" class="back">
-            ← Back to tutorial
-        </a>
-
-    </div>
-
-    <p id="message" role="status"></p>
-
-</main>
-
-<footer>
-    © 2026 Tutora. Learn. Create. Share.
-</footer>
-
-<script>
-
-const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
-
-const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-const params = new URLSearchParams(
-    window.location.search
-);
-
-const tutorialId = params.get("id");
-
-const purchaseButton =
-    document.getElementById("purchaseButton");
-
-function money(value) {
-
-    return new Intl.NumberFormat("en-IE", {
-        style: "currency",
-        currency: "EUR"
-    }).format(Number(value));
-
-}
-
-function showMessage(text, success = false) {
-
-    const message = document.getElementById("message");
-
-    message.textContent = text;
-    message.style.color = success ? "green" : "red";
-
-}
-
-async function loadCheckout() {
-
-    const { data: authData, error: authError } =
-        await client.auth.getUser();
-
-    if (authError || !authData.user) {
-
-        window.location.replace("auth.html");
-        return;
-
-    }
-
-    if (!tutorialId) {
-
-        throw new Error("No tutorial selected.");
-
-    }
-
-    const { data: tutorial, error } = await client
-        .from("tutorials")
-        .select("id, title, price, thumbnail_url, creator_id")
-        .eq("id", tutorialId)
-        .eq("published", true)
-        .single();
-
-    if (error || !tutorial) {
-
-        throw new Error("Tutorial not found.");
-
-    }
-
-    const tutorialUrl =
-        "tutorial.html?id=" + encodeURIComponent(tutorialId);
-
-    document.getElementById("backLink").href =
-        tutorialUrl;
-
-    if (
-        tutorial.creator_id === authData.user.id ||
-        Number(tutorial.price) === 0
-    ) {
-
-        window.location.replace(tutorialUrl);
-        return;
-
-    }
-
-    if (
-        tutorial.price === null ||
-        !Number.isFinite(Number(tutorial.price)) ||
-        Number(tutorial.price) < 0
-    ) {
-
-        throw new Error("Invalid tutorial price.");
-
-    }
-
-    const { data: purchases, error: purchaseError } =
-        await client
-            .from("purchases")
-            .select("id")
-            .eq("tutorial_id", tutorialId)
-            .eq("user_id", authData.user.id)
-            .limit(1);
-
-    if (purchaseError) throw purchaseError;
-
-    if (purchases.length > 0) {
-
-        window.location.replace(tutorialUrl);
-        return;
-
-    }
-
-    document.getElementById("tutorialTitle")
-        .textContent = tutorial.title;
-
-    document.getElementById("tutorialPrice")
-        .textContent = money(tutorial.price);
-
-    document.getElementById("subtotal")
-        .textContent = money(tutorial.price);
-
-    document.getElementById("totalPrice")
-        .textContent = money(tutorial.price);
-
-    if (tutorial.thumbnail_url) {
-
-        const thumbnail =
-            document.getElementById("thumbnail");
-
-        thumbnail.src = tutorial.thumbnail_url;
-        thumbnail.hidden = false;
-
-    }
-
-    purchaseButton.textContent =
-        "Continue to payment — " + money(tutorial.price);
-
-    document.getElementById("loading").hidden = true;
-
-    document.getElementById("checkoutContent").hidden = false;
-
-    purchaseButton.disabled = false;
-
-purchaseButton.onclick = async () => {
-
-    purchaseButton.disabled = true;
-    purchaseButton.textContent = "Connecting to Stripe...";
-
-    try {
-
-        const { data, error } = await client.functions.invoke(
-            "create-checkout-session",
-            {
-                body: {
-                    tutorial_id: tutorialId
-                }
-            }
-        );
-
-        if (error) throw error;
-
-        if (!data || !data.url) {
-            throw new Error("Checkout session unavailable.");
-        }
-
-        const checkoutUrl = new URL(data.url);
-
-        if (checkoutUrl.origin !== "https://checkout.stripe.com") {
-            throw new Error("Invalid checkout URL.");
-        }
-
-        window.location.href = checkoutUrl.href;
-
-    } catch (error) {
-
-        showMessage(error.message);
-
-        purchaseButton.disabled = false;
-
-        purchaseButton.textContent =
-            "Continue to payment — " + money(tutorial.price);
-
-    }
-
-};
-
-}
-
-loadCheckout().catch(error => {
-
-    document.getElementById("loading").hidden = true;
-
-    showMessage(error.message);
-
-});
-
-</script>
-
-</body>
-</html>
