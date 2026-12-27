@@ -1,188 +1,329 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My tutorials | Tutora</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My tutorials | Tutora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --ink: #101a32;
+      --muted: #64748b;
+      --accent: #536dfe;
+      --accent-dark: #4052d6;
+      --paper: #f7f8fc;
+      --border: #e5e9f1;
+      --width: 1200px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, p { margin: 0; }
+    button { font: inherit; cursor: pointer; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #8e9fff; outline-offset: 4px; }
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    .wrap { width: min(var(--width), calc(100% - 64px)); margin-inline: auto; }
+    header { background: white; border-bottom: 1px solid var(--border); }
+    .header-inner {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+    }
+    .logo { font-size: 30px; font-weight: 800; letter-spacing: -1.9px; line-height: 1; }
+    .logo span { color: var(--accent); }
+    nav, .footer-links { display: flex; align-items: center; gap: 27px; flex-wrap: wrap; }
+    nav a, .footer-links a { color: #475569; font-size: 14px; font-weight: 600; }
+    nav a:hover, nav a.active, .footer-links a:hover { color: var(--accent-dark); }
+    .primary, .publish, .delete {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 0;
+      background: var(--accent);
+      color: white;
+      padding: 13px 18px;
+      transition: background .2s, transform .2s;
+    }
+    .primary:hover, .publish:hover { color: white; background: var(--accent-dark); transform: translateY(-2px); }
+    button:disabled { opacity: .6; cursor: not-allowed; transform: none !important; }
+    nav .primary { padding: 14px 21px; font-size: 14px; }
 
-<style>
-* {
-    box-sizing: border-box;
-}
+    main { flex: 1; padding-block: 34px 72px; }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    .back:hover { color: var(--accent-dark); }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      min-height: 253px;
+      border-radius: 26px;
+      background: radial-gradient(ellipse at 87% 45%, #3248b7, #1c2b61 34%, transparent 65%),
+                  linear-gradient(125deg, #101a32 10%, #152449 100%);
+      padding: 39px 45px;
+      color: white;
+      margin-bottom: 35px;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 67%; }
+    h1 { font-size: clamp(32px, 4.5vw, 52px); font-weight: 800; line-height: 1.14; letter-spacing: -.05em; }
+    h1 span { color: #a7b5ff; }
+    .subtitle { color: #d3dbef; font-size: 15px; line-height: 1.7; margin: 12px 0 23px; }
+    .hero-art {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 35%;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    .orbit {
+      position: absolute;
+      width: 81%;
+      max-width: 310px;
+      aspect-ratio: 1;
+      border: 1px solid #b5c3ff30;
+      border-radius: 50%;
+    }
+    .orbit.small { width: 58%; max-width: 220px; }
+    .visual-card {
+      display: grid;
+      place-items: center;
+      position: relative;
+      width: 58%;
+      max-width: 210px;
+      aspect-ratio: 1.35;
+      background: linear-gradient(140deg, #94a4ff99, #4a63ee55);
+      border: 1px solid #b5c3ff80;
+      border-radius: 20px;
+      box-shadow: 0 25px 45px #080f3766, inset 0 1px 0 #ffffff66;
+      transform: rotate(-9deg);
+    }
+    .visual-card::before {
+      content: "";
+      position: absolute;
+      inset: -18px 13px 15px -15px;
+      border: 1px solid #b5c3ff50;
+      border-radius: 20px;
+      z-index: -1;
+    }
+    .play {
+      width: 61px;
+      height: 61px;
+      display: grid;
+      place-items: center;
+      background: #f5f7ff;
+      border-radius: 50%;
+      color: var(--accent);
+      font-size: 22px;
+      padding-left: 4px;
+      box-shadow: 0 10px 24px #14266c55;
+    }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-bottom: 24px;
+    }
+    .section-heading h2 { font-size: clamp(25px, 3vw, 34px); font-weight: 800; letter-spacing: -.04em; }
+    #message { color: var(--muted); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f4f5f9;
-    color: #111a30;
-}
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: border .2s, box-shadow .2s;
+    }
+    .card:hover { border-color: #b7c1ff; box-shadow: 0 14px 32px #2837710d; }
+    .technology { --tone: #4657d3; --tint: #e9edff; }
+    .design { --tone: #864dc4; --tint: #f1e8ff; }
+    .business { --tone: #247b62; --tint: #e2f5ee; }
+    .creative { --tone: #b76a31; --tint: #fff0e3; }
+    .thumbnail {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 75% 15%, #ffffff80, transparent 70%), var(--tint, #e9edff);
+      color: var(--tone, #5264da);
+      font-size: 45px;
+      font-weight: 800;
+    }
+    .thumbnail img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+    .content { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 22px; }
+    .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .category { font-size: 11px; font-weight: 800; color: var(--tone, var(--accent-dark)); letter-spacing: .06em; text-transform: uppercase; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 7px;
+      background: #eef0f7;
+      color: #475569;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status::before { content: ""; width: 6px; height: 6px; background: #94a3b8; border-radius: 50%; }
+    .status.published { background: #dcfce7; color: #166534; }
+    .status.published::before { background: #16a34a; }
+    .content h2 { font-size: 19px; line-height: 1.4; letter-spacing: -.025em; font-weight: 800; margin: 13px 0 9px; overflow-wrap: anywhere; }
+    .description {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      margin-bottom: 20px;
+    }
+    .price { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 15px; }
+    .actions .publish { flex: 1; }
+    .actions .delete { background: #fff; color: #b91c1c; border: 1px solid #f1c0c0; }
+    .actions .delete:hover { background: #fef2f2; transform: translateY(-2px); }
+    .card:has(.published) .publish { background: #eef0ff; color: var(--accent-dark); }
+    .card:has(.published) .publish:hover { background: #e2e7ff; }
 
-header {
-    background: white;
-    padding: 20px 30px;
-    border-bottom: 1px solid #e5e7eb;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
+    .empty {
+      grid-column: 1 / -1;
+      background: white;
+      border: 1px solid var(--border);
+      padding: 44px 25px;
+      border-radius: 18px;
+      text-align: center;
+    }
+    .empty-icon {
+      display: grid;
+      place-items: center;
+      width: 65px;
+      height: 65px;
+      border-radius: 17px;
+      margin: 0 auto 17px;
+      color: var(--accent-dark);
+      background: #e9edff;
+      font-size: 31px;
+      font-weight: 800;
+    }
+    .empty h2 { font-size: 22px; letter-spacing: -.035em; font-weight: 800; }
+    .empty p { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .empty .primary { margin-top: 20px; }
 
-.logo {
-    font-size: 26px;
-    font-weight: 900;
-}
-
-.logo span {
-    color: #536dfe;
-}
-
-a {
-    color: #536dfe;
-    text-decoration: none;
-}
-
-main {
-    max-width: 1100px;
-    margin: auto;
-    padding: 40px 20px;
-}
-
-.heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 30px;
-}
-
-h1 {
-    margin-bottom: 8px;
-}
-
-p {
-    color: #64748b;
-    line-height: 1.6;
-}
-
-button {
-    border: none;
-    border-radius: 8px;
-    padding: 12px 18px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.primary {
-    background: #536dfe;
-    color: white;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 22px;
-}
-
-.card {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-.thumbnail {
-    height: 160px;
-    background: #111a30;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 48px;
-}
-
-.content {
-    padding: 20px;
-}
-
-.category {
-    color: #536dfe;
-    font-size: 12px;
-    font-weight: bold;
-    text-transform: uppercase;
-}
-
-.status {
-    display: inline-block;
-    background: #eef0f7;
-    color: #64748b;
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 12px;
-}
-
-.published {
-    background: #dcfce7;
-    color: #166534;
-}
-
-.price {
-    font-size: 23px;
-    font-weight: bold;
-    margin: 20px 0;
-}
-
-.actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.publish {
-    background: #536dfe;
-    color: white;
-}
-
-.delete {
-    background: #fee2e2;
-    color: #dc2626;
-}
-
-.empty {
-    background: white;
-    border-radius: 14px;
-    padding: 60px 20px;
-    text-align: center;
-}
-</style>
+    footer { background: white; border-top: 1px solid var(--border); }
+    .footer-inner { min-height: 108px; display: flex; justify-content: space-between; align-items: center; gap: 22px; flex-wrap: wrap; padding-block: 25px; }
+    .copyright { font-size: 12px; color: var(--muted); }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { padding: 35px; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 36px); }
+      .header-inner { min-height: auto; flex-wrap: wrap; gap: 15px; padding-block: 19px; }
+      nav { gap: 14px; }
+      nav a { font-size: 13px; }
+      nav .primary { font-size: 12px; padding: 10px 14px; }
+      main { padding-block: 24px 48px; }
+      .hero { min-height: 0; padding: 28px 25px; border-radius: 20px; margin-bottom: 27px; }
+      .hero-content { max-width: 100%; }
+      .hero-art { display: none; }
+      .subtitle { font-size: 14px; }
+      .grid { gap: 14px; }
+      .content { padding: 20px; }
+    }
+    @media (max-width: 480px) {
+      .wrap { width: calc(100% - 28px); }
+      nav { width: 100%; justify-content: space-between; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
 </head>
-
 <body>
-
-<header>
-    <div class="logo">Tutora<span>.</span></div>
-    <a href="dashboard.html">Back to dashboard</a>
-</header>
-
-<main>
-
-    <div class="heading">
-        <div>
-            <h1>My tutorials</h1>
-            <p>Create and manage your tutorials.</p>
-        </div>
-
-        <button class="primary"
-            onclick="location.href='create-tutorial.html'">
-            + Create tutorial
-        </button>
+  <header>
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html" aria-label="Tutora home">Tutora<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="explore.html">Explore</a>
+        <a href="my-tutorials.html" class="active" aria-current="page">My tutorials</a>
+        <a href="dashboard.html" class="primary">Dashboard <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
+  </header>
 
-    <p id="message">Loading your tutorials...</p>
+  <main class="wrap">
+    <a class="back" href="dashboard.html"><span aria-hidden="true">←</span> Back to dashboard</a>
 
-    <div class="grid" id="tutorials"></div>
+    <section class="hero" aria-labelledby="heading">
+      <div class="hero-content">
+        <h1 id="heading">My <span>tutorials.</span></h1>
+        <p class="subtitle">Create and manage your tutorials.</p>
+        <a href="create.html" class="primary"><span aria-hidden="true">＋</span> Create tutorial</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="orbit"></span><span class="orbit small"></span>
+        <div class="visual-card"><span class="play">▶</span></div>
+      </div>
+    </section>
 
-</main>
+    <section aria-labelledby="libraryHeading">
+      <div class="section-heading">
+        <h2 id="libraryHeading">Your tutorials</h2>
+        <p id="message" role="status">Loading your tutorials…</p>
+      </div>
+      <div class="grid" id="tutorials"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="logo" href="index.html" aria-label="Tutora home">Tutora<span>.</span></a>
+      <div class="footer-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="create.html">Create tutorial</a>
+      </div>
+      <p class="copyright">© 2026 Tutora.</p>
+    </div>
+  </footer>
 
 <script>
 
@@ -224,13 +365,15 @@ async function loadTutorials() {
         return;
     }
 
-    message.textContent = data.length + " tutorial(s)";
+    message.textContent = data.length + (data.length === 1 ? " tutorial" : " tutorials");
 
     if (data.length === 0) {
         container.innerHTML = `
             <div class="empty">
+                <div class="empty-icon" aria-hidden="true">▷</div>
                 <h2>No tutorials yet</h2>
                 <p>Create your first tutorial!</p>
+                <a class="primary" href="create.html">Create tutorial</a>
             </div>
         `;
         return;
@@ -238,37 +381,50 @@ async function loadTutorials() {
 
     data.forEach(tutorial => {
 
-        const card = document.createElement("div");
-        card.className = "card";
+        const themes = {
+            Technology: { css: "technology", icon: "</>" },
+            Design: { css: "design", icon: "✳" },
+            Business: { css: "business", icon: "↗" },
+            Creative: { css: "creative", icon: "▷" }
+        };
+
+        const theme = Object.hasOwn(themes, tutorial.category)
+            ? themes[tutorial.category] : { css: "technology", icon: "▷" };
+
+        const card = document.createElement("article");
+        card.className = "card " + theme.css;
 
         card.innerHTML = `
-            <div class="thumbnail">🎬</div>
-
+            <div class="thumbnail"></div>
             <div class="content">
-                <div class="category"></div>
+                <div class="card-meta">
+                    <div class="category"></div>
+                    <span class="status"></span>
+                </div>
                 <h2></h2>
-                <span class="status"></span>
                 <p class="description"></p>
                 <div class="price"></div>
-
                 <div class="actions">
-                    <button class="publish"></button>
-                    <button class="delete">Delete</button>
+                    <button type="button" class="publish"></button>
+                    <button type="button" class="delete">Delete</button>
                 </div>
             </div>
         `;
-const thumbnail = card.querySelector(".thumbnail");
 
-if (tutorial.thumbnail_url) {
-    const img = document.createElement("img");
-    img.src = tutorial.thumbnail_url;
-    img.alt = tutorial.title;
-    img.style.width = "100%";
-    img.style.height = "100%";
-    img.style.objectFit = "cover";
-    thumbnail.style.overflow = "hidden";
-    thumbnail.replaceChildren(img);
-}
+        const thumbnail = card.querySelector(".thumbnail");
+        thumbnail.textContent = theme.icon;
+
+        if (tutorial.thumbnail_url) {
+            const img = document.createElement("img");
+            img.src = tutorial.thumbnail_url;
+            img.alt = tutorial.title;
+            img.loading = "lazy";
+            img.onerror = () => {
+                thumbnail.textContent = theme.icon;
+            };
+            thumbnail.replaceChildren(img);
+        }
+
         card.querySelector(".category").textContent =
             tutorial.category;
 
@@ -348,6 +504,5 @@ async function deleteTutorial(id) {
 loadTutorials();
 
 </script>
-
 </body>
 </html>
