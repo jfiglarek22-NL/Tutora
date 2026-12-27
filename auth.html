@@ -1,364 +1,493 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tutora - Your account</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your account | Tutora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --ink: #101a32;
+      --muted: #64748b;
+      --accent: #536dfe;
+      --accent-dark: #4052d6;
+      --paper: #f7f8fc;
+      --border: #e5e9f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    h1, p { margin: 0; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #8e9fff; outline-offset: 4px; }
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-height: 100vh;
+      min-height: 100svh;
+      max-width: 1540px;
+      margin-inline: auto;
+      padding: 22px;
+      gap: 20px;
+    }
+    .brand {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(ellipse at 87% 45%, #3248b7 0%, #1c2b61 34%, transparent 65%),
+                  linear-gradient(125deg, #101a32 10%, #152449 100%);
+      color: white;
+      padding: clamp(32px, 5vw, 65px);
+      border-radius: 28px;
+      min-height: 620px;
+    }
+    .logo {
+      display: inline-block;
+      width: fit-content;
+      color: white;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+    .logo span { color: #a7b5ff; }
+    .brand-copy { position: relative; z-index: 1; padding-block: 36px 0; }
+    .brand-title {
+      max-width: 540px;
+      font-size: clamp(42px, 5vw, 67px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -.055em;
+    }
+    .brand-title span { color: #a7b5ff; }
+    .brand-copy .brand-description {
+      color: #d3dbef;
+      max-width: 440px;
+      font-size: 15px;
+      line-height: 1.8;
+      margin-top: 21px;
+    }
+    .brand-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 290px;
+      width: 100%;
+      max-width: 450px;
+      margin: 10px auto;
+      pointer-events: none;
+    }
+    .orbit {
+      position: absolute;
+      width: 78%;
+      max-width: 325px;
+      aspect-ratio: 1;
+      border: 1px solid #9cadff31;
+      border-radius: 50%;
+    }
+    .orbit:nth-child(2) { width: 62%; }
+    .orbit:nth-child(3) { width: 45%; }
+    .orbit-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d4dcff;
+      box-shadow: 0 0 22px 4px #a5b4ff90;
+      top: 17%;
+      right: 21%;
+    }
+    .visual-card {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      width: 61%;
+      max-width: 250px;
+      aspect-ratio: 1.35;
+      border-radius: 23px;
+      border: 1px solid #b5c3ff80;
+      background: linear-gradient(140deg, #94a4ff99, #4a63ee55);
+      box-shadow: 0 25px 60px #080f3766, inset 0 1px 0 #ffffff66;
+      transform: rotate(-9deg);
+    }
+    .visual-card::before {
+      content: "";
+      position: absolute;
+      inset: -19px 14px 15px -15px;
+      border: 1px solid #b5c3ff50;
+      border-radius: 23px;
+      z-index: -1;
+    }
+    .play {
+      width: 73px;
+      height: 73px;
+      display: grid;
+      place-items: center;
+      background: #f5f7ff;
+      border-radius: 50%;
+      box-shadow: 0 12px 28px #14266c55;
+    }
+    .play::before {
+      content: "";
+      border-left: 21px solid #536dfe;
+      border-top: 13px solid transparent;
+      border-bottom: 13px solid transparent;
+      margin-left: 4px;
+    }
+    .visual-tile {
+      position: absolute;
+      right: 8%;
+      bottom: 9%;
+      width: 108px;
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      background: #253b8de8;
+      border: 1px solid #ccd5ff77;
+      border-radius: 14px;
+      box-shadow: 0 18px 35px #080f3755;
+      transform: rotate(8deg);
+    }
+    .visual-tile i { display: block; height: 6px; border-radius: 9px; background: #c1ccff88; }
+    .visual-tile i:first-child { width: 57%; background: #e0e6ff; }
+    .visual-tile i:last-child { width: 74%; }
 
-<style>
-* {
-  box-sizing: border-box;
-}
+    .auth-side {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 73px 24px;
+      min-width: 0;
+    }
+    .back {
+      position: absolute;
+      left: 24px;
+      top: 25px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .back:hover { color: var(--accent-dark); }
+    .container { width: 100%; max-width: 440px; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: white;
+      padding: 35px;
+      box-shadow: 0 16px 48px #101a3208;
+    }
+    h1 {
+      font-size: clamp(26px, 3.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: -.045em;
+      line-height: 1.2;
+      margin-bottom: 9px;
+    }
+    .subtitle { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 25px; }
+    .tabs {
+      display: flex;
+      background: #f0f2f8;
+      padding: 5px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 27px;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      color: #475569;
+      border: 0;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .2s, color .2s;
+    }
+    .tab.active { color: var(--accent-dark); background: white; box-shadow: 0 2px 6px #101a3210; }
+    .tab:hover:not(.active) { background: #e5e9f1; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 9px; }
+    input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      background: #fbfcfe;
+      color: var(--ink);
+      border: 1px solid #dce1ea;
+      border-radius: 10px;
+      font-size: 16px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+    input::placeholder { color: #78859b; font-size: 13px; }
+    input:focus { border-color: var(--accent); outline: 2px solid #a7b5ff; outline-offset: 1px; }
+    .password-hint { font-size: 12px; color: var(--muted); margin: -10px 0 20px; line-height: 1.5; }
+    .primary {
+      width: 100%;
+      background: var(--accent);
+      color: white;
+      padding: 15px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 0;
+      border-radius: 11px;
+      transition: background .2s, transform .2s;
+    }
+    .primary:hover:not(:disabled) { background: var(--accent-dark); transform: translateY(-2px); }
+    button:disabled { opacity: .6; cursor: wait; }
+    #message {
+      background: #f7f8fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 18px;
+      overflow-wrap: anywhere;
+    }
+    #message:empty { display: none; }
+    #account { text-align: center; }
+    #userEmail { overflow-wrap: anywhere; color: var(--muted); margin-bottom: 20px; }
+    .copyright {
+      margin-top: 23px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101a32;
-  color: #172033;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 25px;
-}
-
-.container {
-  width: 100%;
-  max-width: 430px;
-}
-
-.logo {
-  text-align: center;
-  font-size: 36px;
-  font-weight: 800;
-  color: white;
-  margin-bottom: 30px;
-}
-
-.logo span {
-  color: #8295ff;
-}
-
-.card {
-  background: white;
-  padding: 35px;
-  border-radius: 20px;
-  box-shadow: 0 20px 60px #00000030;
-}
-
-h1 {
-  font-size: 27px;
-  text-align: center;
-  margin: 0 0 10px;
-}
-
-.subtitle {
-  text-align: center;
-  color: #64748b;
-  font-size: 14px;
-  margin-bottom: 28px;
-}
-
-.tabs {
-  display: flex;
-  background: #eef0f7;
-  border-radius: 10px;
-  padding: 5px;
-  margin-bottom: 25px;
-}
-
-.tab {
-  width: 50%;
-  border: none;
-  padding: 12px;
-  background: transparent;
-  color: #64748b;
-  cursor: pointer;
-  border-radius: 7px;
-  font-weight: bold;
-}
-
-.tab.active {
-  background: #536dfe;
-  color: white;
-}
-
-label {
-  display: block;
-  font-size: 14px;
-  font-weight: bold;
-  margin-bottom: 8px;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #dce1ea;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  font-size: 15px;
-}
-
-input:focus {
-  outline: 2px solid #536dfe;
-}
-
-.primary {
-  width: 100%;
-  padding: 15px;
-  background: #536dfe;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.primary:hover {
-  background: #4258df;
-}
-
-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-#message {
-  font-size: 14px;
-  line-height: 1.5;
-  margin-top: 18px;
-  overflow-wrap: anywhere;
-}
-
-.back {
-  display: block;
-  color: #c1cbe0;
-  text-align: center;
-  margin-top: 25px;
-  text-decoration: none;
-  font-size: 14px;
-}
-
-#account {
-  text-align: center;
-}
-
-#userEmail {
-  overflow-wrap: anywhere;
-  color: #64748b;
-}
-
-[hidden] {
-  display: none !important;
-}
-</style>
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); padding: 14px; gap: 12px; }
+      .brand { padding: 31px; min-height: 540px; }
+      .brand-title { font-size: clamp(35px, 5vw, 49px); }
+      .brand-art { min-height: 235px; }
+      .auth-side { padding-inline: 12px; }
+      .card { padding: 27px; }
+    }
+    @media (max-width: 680px) {
+      .layout { display: block; padding: 14px; }
+      .brand { min-height: 0; display: block; padding: 25px; border-radius: 20px; }
+      .logo { font-size: 30px; }
+      .brand-copy, .brand-art { display: none; }
+      .auth-side { padding: 61px 0 20px; }
+      .back { left: 5px; top: 24px; }
+      .card { padding: 26px; }
+    }
+    @media (max-width: 350px) {
+      .card { padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
 </head>
-
 <body>
-
-<div class="container">
-
-  <div class="logo">Tutora<span>.</span></div>
-
-  <div class="card">
-
-    <div id="authPanel">
-
-      <h1 id="heading">Welcome back</h1>
-
-      <p class="subtitle">
-        Learn. Create. Share.
-      </p>
-
-      <div class="tabs">
-        <button id="loginTab"
-          class="tab active"
-          onclick="setMode('login')">
-          Log in
-        </button>
-
-        <button id="signupTab"
-          class="tab"
-          onclick="setMode('signup')">
-          Sign up
-        </button>
+  <main class="layout">
+    <section class="brand" aria-label="Tutora">
+      <a class="logo" href="index.html">Tutora<span>.</span></a>
+      <div class="brand-copy">
+        <p class="brand-title">Learn something.<br><span>Share everything.</span></p>
+        <p class="brand-description">Discover practical tutorials and learn new skills at your own pace.</p>
       </div>
+      <div class="brand-art" aria-hidden="true">
+        <span class="orbit"></span>
+        <span class="orbit"></span>
+        <span class="orbit"></span>
+        <span class="orbit-dot"></span>
+        <div class="visual-card"><span class="play"></span></div>
+        <div class="visual-tile"><i></i><i></i><i></i></div>
+      </div>
+    </section>
 
-      <form id="authForm">
+    <section class="auth-side" aria-label="Your account">
+      <a class="back" href="index.html"><span aria-hidden="true">←</span> Back to Tutora</a>
+      <div class="container">
+        <div class="card">
+          <div id="authPanel">
+            <h1 id="heading">Welcome back</h1>
+            <p class="subtitle">Learn. Create. Share.</p>
 
-        <label for="email">Email address</label>
-        <input id="email" type="email"
-          placeholder="Enter your email"
-          autocomplete="email" required>
+            <div class="tabs" role="group" aria-label="Account action">
+              <button type="button" id="loginTab" class="tab active" aria-pressed="true" onclick="setMode('login')">Log in</button>
+              <button type="button" id="signupTab" class="tab" aria-pressed="false" onclick="setMode('signup')">Sign up</button>
+            </div>
 
-        <label for="password">Password</label>
-        <input id="password" type="password"
-          placeholder="Enter your password"
-          autocomplete="current-password"
-          minlength="8" required>
+            <form id="authForm">
+              <label for="email">Email address</label>
+              <input id="email" type="email" placeholder="Enter your email" autocomplete="email" required>
 
-        <button id="submitButton"
-          class="primary" type="submit">
-          Log in
-        </button>
+              <label for="password">Password</label>
+              <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" minlength="8" aria-describedby="passwordHint" required>
+              <p class="password-hint" id="passwordHint">At least 8 characters.</p>
 
-      </form>
+              <button id="submitButton" class="primary" type="submit">Log in</button>
+            </form>
+          </div>
 
-    </div>
+          <div id="account" hidden>
+            <h1>You're logged in!</h1>
+            <p id="userEmail"></p>
+            <button type="button" class="primary" onclick="logout()">Log out</button>
+          </div>
+          <div id="message" role="status"></div>
+        </div>
+        <p class="copyright">© 2026 Tutora.</p>
+      </div>
+    </section>
+  </main>
 
-    <div id="account" hidden>
-      <h1>You're logged in!</h1>
-      <p id="userEmail"></p>
+  <script>
+    // SUPABASE CONNECTION
+    const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
 
-      <button class="primary" onclick="logout()">
-        Log out
-      </button>
-    </div>
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-    <div id="message" role="status"></div>
+    let mode = "login";
 
-  </div>
+    function setMode(newMode) {
+      mode = newMode;
 
-  <a class="back" href="index.html">
-    ← Back to Tutora
-  </a>
+      document.getElementById("loginTab")
+        .classList.toggle("active", mode === "login");
 
-</div>
+      document.getElementById("signupTab")
+        .classList.toggle("active", mode === "signup");
 
-<script>
+      document.getElementById("loginTab")
+        .setAttribute("aria-pressed", String(mode === "login"));
 
-// SUPABASE CONNECTION
-const SUPABASE_URL = "https://ihflfqqoztvesllqfhwr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_XkZWI8z9eU7Zui5HqcdwQw_RKvlWnQb";
+      document.getElementById("signupTab")
+        .setAttribute("aria-pressed", String(mode === "signup"));
 
-const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+      document.getElementById("heading").textContent =
+        mode === "login"
+          ? "Welcome back"
+          : "Create your account";
 
-let mode = "login";
+      document.getElementById("submitButton").textContent =
+        mode === "login"
+          ? "Log in"
+          : "Create account";
 
-function setMode(newMode) {
-  mode = newMode;
+      document.getElementById("password").autocomplete =
+        mode === "login"
+          ? "current-password"
+          : "new-password";
 
-  document.getElementById("loginTab")
-    .classList.toggle("active", mode === "login");
+      showMessage("");
+    }
 
-  document.getElementById("signupTab")
-    .classList.toggle("active", mode === "signup");
+    function showMessage(text, error = false) {
+      const message = document.getElementById("message");
 
-  document.getElementById("heading").textContent =
-    mode === "login"
-      ? "Welcome back"
-      : "Create your account";
+      message.textContent = text;
+      message.style.color = error ? "#dc2626" : "#16803d";
+    }
 
-  document.getElementById("submitButton").textContent =
-    mode === "login"
-      ? "Log in"
-      : "Create account";
+    function updateAccount(session) {
 
-  document.getElementById("password").autocomplete =
-    mode === "login"
-      ? "current-password"
-      : "new-password";
-
-  showMessage("");
-}
-
-function showMessage(text, error = false) {
-  const message = document.getElementById("message");
-
-  message.textContent = text;
-  message.style.color = error ? "#dc2626" : "#16803d";
-}
-
-function updateAccount(session) {
-
-  if (session) {
-    window.location.replace("dashboard.html");
-    return;
-  }
-
-  document.getElementById("authPanel").hidden = !!session;
-  document.getElementById("account").hidden = !session;
-
-  document.getElementById("userEmail").textContent =
-    session ? session.user.email : "";
-}
-
-document.getElementById("authForm")
-  .addEventListener("submit", async function(event) {
-
-    event.preventDefault();
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const button = document.getElementById("submitButton");
-
-    button.disabled = true;
-    showMessage("Please wait...");
-
-    try {
-      if (mode === "signup") {
-
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo:
-              new URL("auth.html", window.location.href).href
-          }
-        });
-
-        if (error) throw error;
-
-        if (data.session) {
-          showMessage("Account created!");
-        } else {
-          showMessage("Check your email to confirm your account.");
-        }
-
-      } else {
-
-        const { error } = await client.auth.signInWithPassword({
-          email,
-          password
-        });
-
-        if (error) throw error;
-
-        showMessage("Successfully logged in!");
-
+      if (session) {
+        window.location.replace("dashboard.html");
+        return;
       }
 
-      document.getElementById("password").value = "";
+      document.getElementById("authPanel").hidden = !!session;
+      document.getElementById("account").hidden = !session;
 
-    } catch (error) {
-      showMessage(error.message, true);
-    } finally {
-      button.disabled = false;
+      document.getElementById("userEmail").textContent =
+        session ? session.user.email : "";
     }
-  });
 
-async function logout() {
-  const { error } = await client.auth.signOut();
+    document.getElementById("authForm")
+      .addEventListener("submit", async function(event) {
 
-  if (error) {
-    showMessage(error.message, true);
-  } else {
-    showMessage("You have been logged out.");
-  }
-}
+        event.preventDefault();
 
-client.auth.onAuthStateChange((event, session) => {
-  updateAccount(session);
-});
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const button = document.getElementById("submitButton");
 
-</script>
+        button.disabled = true;
+        showMessage("Please wait...");
 
+        try {
+          if (mode === "signup") {
+
+            const { data, error } = await client.auth.signUp({
+              email,
+              password,
+              options: {
+                emailRedirectTo:
+                  new URL("auth.html", window.location.href).href
+              }
+            });
+
+            if (error) throw error;
+
+            if (data.session) {
+              showMessage("Account created!");
+            } else {
+              showMessage("Check your email to confirm your account.");
+            }
+
+          } else {
+
+            const { error } = await client.auth.signInWithPassword({
+              email,
+              password
+            });
+
+            if (error) throw error;
+
+            showMessage("Successfully logged in!");
+
+          }
+
+          document.getElementById("password").value = "";
+
+        } catch (error) {
+          showMessage(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+    async function logout() {
+      const { error } = await client.auth.signOut();
+
+      if (error) {
+        showMessage(error.message, true);
+      } else {
+        showMessage("You have been logged out.");
+      }
+    }
+
+    client.auth.onAuthStateChange((event, session) => {
+      updateAccount(session);
+    });
+  </script>
 </body>
 </html>
