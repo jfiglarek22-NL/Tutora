@@ -80,12 +80,78 @@ footer {
 }
 [hidden] { display: none !important; }
 </style>
+<link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: "Plus Jakarta Sans", Arial, sans-serif;
+    background: #f7f8fc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    padding: 22px 6%;
+}
+
+main {
+    width: calc(100% - 32px);
+    max-width: 580px;
+    margin: auto;
+    padding: 50px 0;
+}
+
+.card {
+    padding: 42px 32px;
+    border-radius: 24px;
+    border: 1px solid #e5e9f1;
+    box-shadow: 0 15px 50px #101a3210;
+}
+
+#statusIcon {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 25px;
+    background: #eef1ff;
+    border-radius: 50%;
+    font-size: 44px;
+}
+
+h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.button {
+    border-radius: 12px;
+}
+
+.notice {
+    border-radius: 12px;
+    border: 1px solid #dfe5ff;
+}
+
+footer {
+    background: white;
+    border-top: 1px solid #e5e9f1;
+}
+
+@media (max-width: 500px) {
+    .card { padding: 28px 20px; }
+    h1 { font-size: 25px; }
+}
+</style>
 </head>
 <body>
 
 <header>
     <a class="logo" href="dashboard.html">
-        Tutora<span>.</span>
+        <img src="tutora-logo.png" alt="Tutora" style="width:145px; height:auto; display:block;">
     </a>
 </header>
 
